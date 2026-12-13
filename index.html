@@ -3,141 +3,234 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StemQuest — Nền tảng dạy &amp; học STEM tích hợp</title>
+  <meta name="description" content="StemQuest là dự án website mô phỏng cách tổ chức dạy và học STEM liên môn qua dự án, thử thách và phản hồi.">
+  <meta name="theme-color" content="#F9F8F4">
+  <title>StemQuest — Học STEM bằng dự án</title>
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/pages/teacher.css">
   <link rel="stylesheet" href="./css/responsive.css">
 </head>
 <body>
-  <div class="tc-hero-frame">
-    <header class="tc-hero-nav">
-      <a class="app-brand" href="./index.html" style="border:none;height:auto;padding:0;">
+  <div class="tc-landing">
+    <header class="tc-landing-header">
+      <a class="tc-landing-brand" href="#top" aria-label="StemQuest, về đầu trang">
         <span class="app-brand-mark">SQ</span>
         <span>StemQuest</span>
       </a>
-      <nav style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <a href="./pages/teacher-dashboard.html">Giáo viên (SV2)</a>
-        <a href="./pages/teacher-leaderboard.html">Bảng xếp hạng</a>
-        <a href="./pages/notifications.html">Thông báo</a>
-        <a class="btn btn-primary btn-sm" href="./pages/register.html">Đăng ký ngay</a>
+      <button class="btn btn-secondary btn-sm tc-landing-menu-btn" id="landingMenuButton" type="button" aria-expanded="false" aria-controls="landingNavigation">
+        Menu
+      </button>
+      <nav class="tc-landing-nav" id="landingNavigation" aria-label="Điều hướng trang giới thiệu">
+        <a href="#approach">Cách tiếp cận</a>
+        <a href="#workflow">Quy trình</a>
+        <a href="#features">Tính năng</a>
+        <a href="#about">Về dự án</a>
+        <button class="btn btn-ghost btn-sm tc-landing-theme-btn" id="landingThemeButton" type="button" aria-label="Đổi giao diện sáng tối">◐ <span>Giao diện</span></button>
+        <a class="btn btn-primary btn-sm" href="./pages/teacher-dashboard.html">Khám phá bản demo <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
-    <section class="tc-hero-section">
-      <div class="page-eyebrow">CSE122 · BTL-36 · STEM Tích hợp phổ thông</div>
-      <h1 class="tc-hero-title">
-        Dạy học <span class="c-royal">STEM liên môn</span> trực quan ngang tầm <span class="c-soft">dự án thực tế.</span>
-      </h1>
-      <p class="page-subtitle" style="max-width:600px;margin:16px 0 24px;">
-        Không gian tập trung cho Giáo viên thiết kế dự án S–T–E–M, quản lý thử thách 4 bước, chấm điểm Rubric và theo dõi bảng xếp hạng vẽ bằng Canvas.
-      </p>
-      <div class="page-actions">
-        <a class="btn btn-primary" href="./pages/teacher-dashboard.html">Vào không gian Giáo viên →</a>
-        <a class="btn btn-secondary" href="./pages/teacher-grading.html">Mở trang Chấm điểm</a>
-      </div>
+    <main>
+      <section class="tc-landing-hero" id="top" aria-labelledby="landingTitle">
+        <div class="tc-landing-copy">
+          <div class="tc-landing-kicker">
+            <span class="tc-landing-kicker-dot"></span>
+            DỰ ÁN HỌC PHẦN · CSE122
+          </div>
+          <h1 class="tc-landing-title" id="landingTitle">
+            Đưa STEM ra khỏi trang sách.<br>
+            <span>Biến kiến thức thành dự án.</span>
+          </h1>
+          <p class="tc-landing-lead">
+            StemQuest là website mô phỏng một không gian học tập liên môn, nơi câu hỏi thực tiễn dẫn lối cho quá trình khám phá, thiết kế, thử nghiệm và chia sẻ giải pháp.
+          </p>
+          <div class="tc-landing-actions">
+            <a class="btn btn-primary" href="#workflow">Tìm hiểu cách hoạt động <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-secondary" href="./pages/teacher-dashboard.html">Mở bản demo <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="tc-landing-note">Bản trình diễn học phần · Dữ liệu minh họa, không phải số liệu người dùng thực</p>
+        </div>
 
-      <div class="tc-hero-canvas-wrap">
-        <canvas id="heroMountainCanvas" aria-label="Đồ họa ma trận pixel StemQuest"></canvas>
-      </div>
-    </section>
+        <figure class="tc-landing-visual" aria-labelledby="visualTitle">
+          <div class="tc-landing-visual-top">
+            <span class="tc-landing-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mono">STEM / PROJECT MAP</span>
+            <span class="tc-landing-demo-label">MÔ PHỎNG</span>
+          </div>
+          <div class="tc-landing-visual-heading">
+            <div>
+              <p class="tc-landing-visual-eyebrow">MỘT CÂU HỎI · BỐN LĂNG KÍNH</p>
+              <h2 id="visualTitle">Làm thế nào để lọc nước hiệu quả?</h2>
+            </div>
+            <span class="tc-landing-visual-index mono">01—04</span>
+          </div>
+          <svg class="tc-landing-stem-map" viewBox="0 0 520 230" role="img" aria-labelledby="stemMapTitle stemMapDesc">
+            <title id="stemMapTitle">Sơ đồ liên kết bốn lĩnh vực STEM</title>
+            <desc id="stemMapDesc">Bốn nhánh Khoa học, Công nghệ, Kỹ thuật và Toán học cùng kết nối vào một dự án thực tiễn.</desc>
+            <path class="tc-map-line" d="M92 57 C180 57 178 112 260 112 S340 57 428 57" />
+            <path class="tc-map-line" d="M92 173 C180 173 178 118 260 118 S340 173 428 173" />
+            <path class="tc-map-line tc-map-line-vertical" d="M92 65 V165 M428 65 V165" />
+            <circle class="tc-map-node tc-map-node-s" cx="92" cy="57" r="34" />
+            <circle class="tc-map-node tc-map-node-t" cx="428" cy="57" r="34" />
+            <circle class="tc-map-node tc-map-node-e" cx="92" cy="173" r="34" />
+            <circle class="tc-map-node tc-map-node-m" cx="428" cy="173" r="34" />
+            <circle class="tc-map-core" cx="260" cy="115" r="47" />
+            <text class="tc-map-letter" x="92" y="64">S</text>
+            <text class="tc-map-letter" x="428" y="64">T</text>
+            <text class="tc-map-letter" x="92" y="180">E</text>
+            <text class="tc-map-letter" x="428" y="180">M</text>
+            <text class="tc-map-core-label" x="260" y="111">DỰ ÁN</text>
+            <text class="tc-map-core-sub" x="260" y="130">THỰC TIỄN</text>
+          </svg>
+          <figcaption class="tc-landing-visual-caption">
+            <span><i class="tc-map-legend-dot tc-map-node-s"></i>Khoa học</span>
+            <span><i class="tc-map-legend-dot tc-map-node-t"></i>Công nghệ</span>
+            <span><i class="tc-map-legend-dot tc-map-node-e"></i>Kỹ thuật</span>
+            <span><i class="tc-map-legend-dot tc-map-node-m"></i>Toán học</span>
+          </figcaption>
+        </figure>
 
-    <section style="padding:32px;">
-      <div class="page-eyebrow">8 Màn hình SV2 đã tích hợp sẵn</div>
-      <div class="grid-4" style="margin-top:12px;">
-        <a class="card card-body" href="./pages/teacher-dashboard.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">01 · Dashboard</div>
-          <strong>Tổng quan lớp học</strong>
-        </a>
-        <a class="card card-body" href="./pages/teacher-project-design.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">02 · Projects</div>
-          <strong>Thiết kế dự án S–T–E–M</strong>
-        </a>
-        <a class="card card-body" href="./pages/teacher-challenge-manage.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">03 · Challenges</div>
-          <strong>Quản lý thử thách 4 bước</strong>
-        </a>
-        <a class="card card-body" href="./pages/teacher-grading.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">04 · Grading</div>
-          <strong>Chấm Rubric &amp; Sync BXH</strong>
-        </a>
-        <a class="card card-body" href="./pages/teacher-leaderboard.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">05 · Canvas BXH</div>
-          <strong>Bảng xếp hạng lớp</strong>
-        </a>
-        <a class="card card-body" href="./pages/notifications.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">06 · Notifications</div>
-          <strong>Thông báo hệ thống</strong>
-        </a>
-        <a class="card card-body" href="./pages/register.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">07 · Auth</div>
-          <strong>Đăng ký tài khoản</strong>
-        </a>
-        <a class="card card-body" href="./pages/forgot-password.html" style="color:inherit;text-decoration:none;">
-          <div class="mono form-hint">08 · Auth</div>
-          <strong>Quên mật khẩu 2 bước</strong>
-        </a>
-      </div>
-    </section>
+        <div class="tc-landing-scroll-cue" aria-hidden="true"><span></span>CUỘN ĐỂ KHÁM PHÁ</div>
+      </section>
+
+      <section class="tc-landing-intro" id="approach" aria-labelledby="approachTitle">
+        <div class="tc-landing-section-heading">
+          <p class="page-eyebrow">01 / CÁCH TIẾP CẬN</p>
+          <h2 class="tc-landing-section-title" id="approachTitle">Không học từng mảnh rời.<br><span>Học cách kết nối chúng.</span></h2>
+        </div>
+        <div class="tc-landing-intro-copy">
+          <p>Những vấn đề đời sống hiếm khi thuộc về một môn học duy nhất. StemQuest tổ chức trải nghiệm học tập xoay quanh dự án để kiến thức được dùng đúng lúc: quan sát vấn đề, đặt giả thuyết, tạo giải pháp và kiểm chứng bằng dữ liệu.</p>
+          <a class="tc-landing-text-link" href="#workflow">Xem hành trình học tập <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <section class="tc-landing-disciplines" aria-label="Bốn lĩnh vực STEM">
+        <article class="tc-landing-discipline tc-discipline-s">
+          <span class="tc-landing-discipline-code">S</span>
+          <div><h3>Khoa học</h3><p>Quan sát hiện tượng và tìm bằng chứng.</p></div>
+          <span class="tc-landing-discipline-index mono">01</span>
+        </article>
+        <article class="tc-landing-discipline tc-discipline-t">
+          <span class="tc-landing-discipline-code">T</span>
+          <div><h3>Công nghệ</h3><p>Dùng công cụ để đo lường và tạo tác.</p></div>
+          <span class="tc-landing-discipline-index mono">02</span>
+        </article>
+        <article class="tc-landing-discipline tc-discipline-e">
+          <span class="tc-landing-discipline-code">E</span>
+          <div><h3>Kỹ thuật</h3><p>Thiết kế, chế tạo và thử nghiệm giải pháp.</p></div>
+          <span class="tc-landing-discipline-index mono">03</span>
+        </article>
+        <article class="tc-landing-discipline tc-discipline-m">
+          <span class="tc-landing-discipline-code">M</span>
+          <div><h3>Toán học</h3><p>Phân tích số liệu và tối ưu phương án.</p></div>
+          <span class="tc-landing-discipline-index mono">04</span>
+        </article>
+      </section>
+
+      <section class="tc-landing-workflow" id="workflow" aria-labelledby="workflowTitle">
+        <div class="tc-landing-section-heading tc-landing-workflow-heading">
+          <p class="page-eyebrow">02 / HÀNH TRÌNH HỌC TẬP</p>
+          <h2 class="tc-landing-section-title" id="workflowTitle">Từ câu hỏi mở đầu<br><span>đến lời giải có căn cứ.</span></h2>
+          <p class="tc-landing-section-desc">Một vòng học tập có mục tiêu rõ ràng, tạo không gian cho thử nghiệm và cải thiện liên tục.</p>
+        </div>
+        <ol class="tc-landing-steps">
+          <li class="tc-landing-step">
+            <span class="tc-landing-step-number">01</span>
+            <div><h3>Khám phá</h3><p>Nhận diện vấn đề thực tiễn, quan sát hiện tượng và đặt câu hỏi.</p></div>
+            <span class="tc-landing-step-arrow" aria-hidden="true">↘</span>
+          </li>
+          <li class="tc-landing-step">
+            <span class="tc-landing-step-number">02</span>
+            <div><h3>Thiết kế</h3><p>Kết hợp kiến thức S–T–E–M để phác thảo phương án và nhiệm vụ.</p></div>
+            <span class="tc-landing-step-arrow" aria-hidden="true">↘</span>
+          </li>
+          <li class="tc-landing-step">
+            <span class="tc-landing-step-number">03</span>
+            <div><h3>Thử nghiệm</h3><p>Tạo sản phẩm hoặc mô hình, đo lường và ghi lại kết quả.</p></div>
+            <span class="tc-landing-step-arrow" aria-hidden="true">↘</span>
+          </li>
+          <li class="tc-landing-step">
+            <span class="tc-landing-step-number">04</span>
+            <div><h3>Chia sẻ &amp; cải tiến</h3><p>Nhận phản hồi, đánh giá theo tiêu chí và hoàn thiện giải pháp.</p></div>
+            <span class="tc-landing-step-arrow" aria-hidden="true">↗</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="tc-landing-features" id="features" aria-labelledby="featuresTitle">
+        <div class="tc-landing-features-head">
+          <div>
+            <p class="page-eyebrow">03 / KHÔNG GIAN SỐ</p>
+            <h2 class="tc-landing-section-title" id="featuresTitle">Một nơi để tổ chức<br><span>trọn vẹn trải nghiệm STEM.</span></h2>
+          </div>
+          <p class="tc-landing-section-desc">Các phân hệ được thiết kế để hỗ trợ quy trình dự án từ khâu khởi tạo đến đánh giá và phản hồi.</p>
+        </div>
+        <div class="tc-landing-feature-grid">
+          <a class="tc-landing-feature-card" href="./pages/teacher-project-design.html">
+            <span class="tc-landing-feature-icon tc-feature-icon-blue" aria-hidden="true">↗</span>
+            <span class="tc-landing-feature-label mono">01 · THIẾT KẾ</span>
+            <h3>Dự án liên môn</h3>
+            <p>Chia giai đoạn, đặt mục tiêu và kết nối nhiệm vụ với từng lĩnh vực STEM.</p>
+            <span class="tc-landing-feature-link">Khám phá phân hệ <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="tc-landing-feature-card" href="./pages/teacher-challenge-manage.html">
+            <span class="tc-landing-feature-icon tc-feature-icon-orange" aria-hidden="true">⌁</span>
+            <span class="tc-landing-feature-label mono">02 · THỬ THÁCH</span>
+            <h3>Sân chơi khám phá</h3>
+            <p>Tổ chức hoạt động theo bốn bước, thời lượng và câu hỏi trắc nghiệm.</p>
+            <span class="tc-landing-feature-link">Khám phá phân hệ <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="tc-landing-feature-card" href="./pages/teacher-grading.html">
+            <span class="tc-landing-feature-icon tc-feature-icon-green" aria-hidden="true">✓</span>
+            <span class="tc-landing-feature-label mono">03 · PHẢN HỒI</span>
+            <h3>Đánh giá &amp; cải tiến</h3>
+            <p>Phản hồi bài nộp theo rubric để làm rõ điểm mạnh và hướng phát triển.</p>
+            <span class="tc-landing-feature-link">Khám phá phân hệ <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="tc-landing-about" id="about" aria-labelledby="aboutTitle">
+        <div class="tc-landing-about-mark" aria-hidden="true">SQ</div>
+        <div class="tc-landing-about-copy">
+          <p class="page-eyebrow">04 / VỀ DỰ ÁN</p>
+          <h2 class="tc-landing-section-title" id="aboutTitle">StemQuest là gì?</h2>
+          <p>Trong dự án học phần CSE122 này, tôi xây dựng StemQuest như một mô hình website học tập STEM tích hợp. Sản phẩm tập trung vào cách tổ chức hoạt động học theo dự án, hỗ trợ quản lý thử thách và tạo luồng đánh giá có cấu trúc.</p>
+          <div class="tc-landing-tech-list" aria-label="Công nghệ sử dụng">
+            <span>HTML5</span><span>CSS3</span><span>JavaScript ES6 Modules</span><span>Mock API</span><span>LocalStorage</span>
+          </div>
+        </div>
+        <a class="btn btn-primary" href="./pages/teacher-dashboard.html">Xem bản demo <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="tc-landing-footer">
+      <a class="tc-landing-brand" href="#top"><span class="app-brand-mark">SQ</span><span>StemQuest</span></a>
+      <p>Dự án học phần CSE122 · Website hỗ trợ dạy và học STEM tích hợp</p>
+      <a href="#top">Về đầu trang ↑</a>
+    </footer>
   </div>
 
   <script type="module">
-    import { applySavedTheme, mountDemoBar } from './js/main.js';
+    import { applySavedTheme, toggleTheme } from './js/main.js';
 
     applySavedTheme();
-    mountDemoBar();
 
-    const canvas = document.getElementById('heroMountainCanvas');
-    let pointerX = -999;
-
-    function drawMountain() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      const w = Math.max(320, Math.floor(rect.width));
-      const h = 220;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const s = getComputedStyle(document.documentElement);
-      const bg = s.getPropertyValue('--bg-surface').trim() || '#FFFFFF';
-      const primary = s.getPropertyValue('--primary').trim() || '#1D5BFF';
-      const muted = s.getPropertyValue('--border-strong').trim() || '#C9C5B9';
-
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      const step = 8;
-      for (let x = 0; x < w; x += step) {
-        const nx = x / w;
-        const ridge1 = 0.85 - Math.exp(-Math.pow((nx - 0.62) / 0.14, 2)) * 0.68;
-        const ridge2 = 0.92 - Math.exp(-Math.pow((nx - 0.86) / 0.18, 2)) * 0.72;
-        const ridge3 = 0.96 - Math.exp(-Math.pow((nx - 0.34) / 0.22, 2)) * 0.36;
-        const topY = Math.min(ridge1, ridge2, ridge3) * h;
-
-        for (let y = Math.floor(topY / step) * step; y < h; y += step) {
-          const depth = (y - topY) / Math.max(1, h - topY);
-          const dist = Math.abs(x - pointerX);
-          const boost = dist < 80 ? (1 - dist / 80) * 0.45 : 0;
-          const alpha = Math.min(0.95, 0.14 + depth * 0.78 + boost);
-          const dotSize = Math.max(2, Math.min(6, 2 + depth * 4));
-          ctx.fillStyle = nx > 0.52 ? primary : muted;
-          ctx.globalAlpha = alpha;
-          ctx.fillRect(x, y, dotSize, dotSize);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    canvas.addEventListener('mousemove', (e) => {
-      const r = canvas.getBoundingClientRect();
-      pointerX = e.clientX - r.left;
-      drawMountain();
+    const menuButton = document.getElementById('landingMenuButton');
+    const navigation = document.getElementById('landingNavigation');
+    menuButton.addEventListener('click', () => {
+      const isOpen = navigation.classList.toggle('is-open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
     });
-    canvas.addEventListener('mouseleave', () => { pointerX = -999; drawMountain(); });
-    window.addEventListener('resize', drawMountain);
-    window.addEventListener('stemquest:themechange', drawMountain);
-    drawMountain();
+
+    navigation.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        navigation.classList.remove('is-open');
+        menuButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.getElementById('landingThemeButton').addEventListener('click', toggleTheme);
   </script>
 </body>
 </html>

@@ -6,6 +6,19 @@
   .tc-kpi-item:nth-child(1), .tc-kpi-item:nth-child(2) { border-bottom: 1px solid var(--border-color); }
   .tc-dashboard-grid, .tc-workspace-split, .tc-auth-shell { grid-template-columns: 1fr; }
   .tc-auth-brand-panel { padding: 32px 24px; border-right: none; border-bottom: 1px solid var(--border-color); }
+
+  .tc-landing-header { padding-right: 28px; padding-left: 28px; }
+  .tc-landing-nav { gap: 12px; }
+  .tc-landing-hero { gap: 34px; padding-right: 32px; padding-left: 32px; }
+  .tc-landing-title { font-size: clamp(2.65rem, 5vw, 4rem); }
+  .tc-landing-intro, .tc-landing-workflow, .tc-landing-features, .tc-landing-about { padding-right: 36px; padding-left: 36px; }
+  .tc-landing-disciplines { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 32px; padding-left: 32px; }
+  .tc-landing-discipline + .tc-landing-discipline { border-left: none; }
+  .tc-landing-discipline:nth-child(even) { border-left: 1px solid var(--border-color); }
+  .tc-landing-workflow { gap: 42px; }
+  .tc-landing-about { grid-template-columns: 80px 1fr; }
+  .tc-landing-about > .btn { grid-column: 2; justify-self: start; }
+  .tc-landing-footer { padding-right: 36px; padding-left: 36px; }
 }
 
 @media (max-width: 768px) {
@@ -49,4 +62,53 @@
   .tc-notify-item { grid-template-columns: 10px 1fr; }
   .tc-notify-time { grid-column: 2; }
   .tc-demo-bar { width: 220px; right: 10px; bottom: 10px; }
+
+  .tc-landing-hero { grid-template-columns: 1fr; gap: 44px; min-height: auto; padding: 68px 24px 82px; }
+  .tc-landing-hero::before { top: 28%; right: -40%; width: 100%; }
+  .tc-landing-copy { max-width: 720px; }
+  .tc-landing-title { font-size: clamp(2.7rem, 8vw, 4rem); }
+  .tc-landing-visual { width: min(100%, 620px); margin: 0 auto; transform: none; }
+  .tc-landing-scroll-cue { left: 24px; }
+  .tc-landing-intro, .tc-landing-workflow, .tc-landing-features, .tc-landing-about { padding: 72px 24px; }
+  .tc-landing-intro, .tc-landing-workflow { grid-template-columns: 1fr; gap: 28px; }
+  .tc-landing-disciplines { padding: 0 24px 72px; }
+  .tc-landing-features-head { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .tc-landing-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tc-landing-about { grid-template-columns: 64px 1fr; }
+  .tc-landing-about-mark { width: 58px; height: 58px; font-size: 1rem; }
+  .tc-landing-footer { padding: 20px 24px; }
+}
+
+@media (max-width: 680px) {
+  .tc-landing-header { position: sticky; padding: 12px 18px; }
+  .tc-landing-menu-btn { display: inline-flex; margin-left: auto; }
+  .tc-landing-nav { position: absolute; top: 100%; right: 0; left: 0; display: none; align-items: stretch; flex-direction: column; gap: 4px; padding: 14px 18px 18px; border-bottom: 1px solid var(--border-color); background: var(--bg-body); box-shadow: 0 14px 24px rgba(24, 25, 27, 0.08); }
+  .tc-landing-nav.is-open { display: flex; }
+  .tc-landing-nav > a:not(.btn), .tc-landing-theme-btn { padding: 9px 4px; }
+  .tc-landing-nav > .btn { justify-content: center; margin-top: 5px; }
+
+  .tc-landing-hero { gap: 36px; padding: 54px 20px 74px; }
+  .tc-landing-title { font-size: clamp(2.35rem, 10.5vw, 3.35rem); }
+  .tc-landing-lead { font-size: 0.95rem; }
+  .tc-landing-actions .btn { flex: 1 1 100%; }
+  .tc-landing-note { max-width: 300px; line-height: 1.5; }
+  .tc-landing-visual { padding: 17px 14px 15px; }
+  .tc-landing-visual-heading { margin-top: 20px; }
+  .tc-landing-visual-caption { gap: 8px 14px; font-size: 0.62rem; }
+  .tc-landing-scroll-cue { bottom: 24px; left: 20px; }
+
+  .tc-landing-intro, .tc-landing-workflow, .tc-landing-features, .tc-landing-about { padding: 62px 20px; }
+  .tc-landing-section-title { font-size: clamp(1.9rem, 8vw, 2.65rem); }
+  .tc-landing-disciplines { padding: 0 20px 62px; }
+  .tc-landing-discipline { gap: 10px; padding: 15px 9px; }
+  .tc-landing-discipline-code { flex-basis: 34px; width: 34px; height: 34px; font-size: 0.85rem; }
+  .tc-landing-discipline-index { display: none; }
+  .tc-landing-discipline p { font-size: 0.67rem; }
+  .tc-landing-step { grid-template-columns: 36px 1fr 18px; gap: 11px; }
+  .tc-landing-step p { font-size: 0.8rem; }
+  .tc-landing-feature-grid { grid-template-columns: 1fr; }
+  .tc-landing-feature-card { min-height: 240px; }
+  .tc-landing-about { grid-template-columns: 1fr; }
+  .tc-landing-about > .btn { grid-column: 1; }
+  .tc-landing-footer { align-items: flex-start; flex-direction: column; gap: 12px; padding: 20px; }
 }
