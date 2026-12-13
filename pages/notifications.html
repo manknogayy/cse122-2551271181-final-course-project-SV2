@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông báo — StemQuest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/teacher.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Điều hướng chính"></aside>
+    <header class="app-header" id="app-header"></header>
+    <main class="app-main">
+      
+      <section class="page-header">
+        <div>
+          <div class="page-eyebrow">Trung tâm cập nhật</div>
+          <h1 class="page-title">Thông báo hệ thống</h1>
+          <p class="page-subtitle">Theo dõi bài nộp mới của học sinh, hạn dự án và kết quả đồng bộ bảng xếp hạng.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary" id="btnMarkAllRead">Đánh dấu tất cả đã đọc</button>
+        </div>
+      </section>
+
+      <section class="tc-toolbar" aria-label="Bộ lọc thông báo">
+        <div class="tc-filter-tabs" role="tablist">
+          <button type="button" class="tc-filter-tab is-active" data-filter="all">Tất cả</button>
+          <button type="button" class="tc-filter-tab" data-filter="unread">Chưa đọc</button>
+          <button type="button" class="tc-filter-tab" data-filter="submission">Bài nộp</button>
+          <button type="button" class="tc-filter-tab" data-filter="system">Hệ thống</button>
+        </div>
+        <div class="tc-toolbar-group">
+          <input class="form-control tc-search-input" type="search" id="notifySearch" placeholder="Tìm nội dung thông báo...">
+        </div>
+      </section>
+
+      <section id="notificationContainer" aria-label="Danh sách thông báo"></section>
+    
+    </main>
+    <footer class="app-footer" id="app-footer"></footer>
+  </div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script type="module" src="../js/modules/notifications.js"></script>
+</body>
+</html>

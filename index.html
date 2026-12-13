@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StemQuest — Nền tảng dạy &amp; học STEM tích hợp</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/pages/teacher.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div class="tc-hero-frame">
+    <header class="tc-hero-nav">
+      <a class="app-brand" href="./index.html" style="border:none;height:auto;padding:0;">
+        <span class="app-brand-mark">SQ</span>
+        <span>StemQuest</span>
+      </a>
+      <nav style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a href="./pages/teacher-dashboard.html">Giáo viên (SV2)</a>
+        <a href="./pages/teacher-leaderboard.html">Bảng xếp hạng</a>
+        <a href="./pages/notifications.html">Thông báo</a>
+        <a class="btn btn-primary btn-sm" href="./pages/register.html">Đăng ký ngay</a>
+      </nav>
+    </header>
+
+    <section class="tc-hero-section">
+      <div class="page-eyebrow">CSE122 · BTL-36 · STEM Tích hợp phổ thông</div>
+      <h1 class="tc-hero-title">
+        Dạy học <span class="c-royal">STEM liên môn</span> trực quan ngang tầm <span class="c-soft">dự án thực tế.</span>
+      </h1>
+      <p class="page-subtitle" style="max-width:600px;margin:16px 0 24px;">
+        Không gian tập trung cho Giáo viên thiết kế dự án S–T–E–M, quản lý thử thách 4 bước, chấm điểm Rubric và theo dõi bảng xếp hạng vẽ bằng Canvas.
+      </p>
+      <div class="page-actions">
+        <a class="btn btn-primary" href="./pages/teacher-dashboard.html">Vào không gian Giáo viên →</a>
+        <a class="btn btn-secondary" href="./pages/teacher-grading.html">Mở trang Chấm điểm</a>
+      </div>
+
+      <div class="tc-hero-canvas-wrap">
+        <canvas id="heroMountainCanvas" aria-label="Đồ họa ma trận pixel StemQuest"></canvas>
+      </div>
+    </section>
+
+    <section style="padding:32px;">
+      <div class="page-eyebrow">8 Màn hình SV2 đã tích hợp sẵn</div>
+      <div class="grid-4" style="margin-top:12px;">
+        <a class="card card-body" href="./pages/teacher-dashboard.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">01 · Dashboard</div>
+          <strong>Tổng quan lớp học</strong>
+        </a>
+        <a class="card card-body" href="./pages/teacher-project-design.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">02 · Projects</div>
+          <strong>Thiết kế dự án S–T–E–M</strong>
+        </a>
+        <a class="card card-body" href="./pages/teacher-challenge-manage.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">03 · Challenges</div>
+          <strong>Quản lý thử thách 4 bước</strong>
+        </a>
+        <a class="card card-body" href="./pages/teacher-grading.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">04 · Grading</div>
+          <strong>Chấm Rubric &amp; Sync BXH</strong>
+        </a>
+        <a class="card card-body" href="./pages/teacher-leaderboard.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">05 · Canvas BXH</div>
+          <strong>Bảng xếp hạng lớp</strong>
+        </a>
+        <a class="card card-body" href="./pages/notifications.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">06 · Notifications</div>
+          <strong>Thông báo hệ thống</strong>
+        </a>
+        <a class="card card-body" href="./pages/register.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">07 · Auth</div>
+          <strong>Đăng ký tài khoản</strong>
+        </a>
+        <a class="card card-body" href="./pages/forgot-password.html" style="color:inherit;text-decoration:none;">
+          <div class="mono form-hint">08 · Auth</div>
+          <strong>Quên mật khẩu 2 bước</strong>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { applySavedTheme, mountDemoBar } from './js/main.js';
+
+    applySavedTheme();
+    mountDemoBar();
+
+    const canvas = document.getElementById('heroMountainCanvas');
+    let pointerX = -999;
+
+    function drawMountain() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(320, Math.floor(rect.width));
+      const h = 220;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--bg-surface').trim() || '#FFFFFF';
+      const primary = s.getPropertyValue('--primary').trim() || '#1D5BFF';
+      const muted = s.getPropertyValue('--border-strong').trim() || '#C9C5B9';
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const step = 8;
+      for (let x = 0; x < w; x += step) {
+        const nx = x / w;
+        const ridge1 = 0.85 - Math.exp(-Math.pow((nx - 0.62) / 0.14, 2)) * 0.68;
+        const ridge2 = 0.92 - Math.exp(-Math.pow((nx - 0.86) / 0.18, 2)) * 0.72;
+        const ridge3 = 0.96 - Math.exp(-Math.pow((nx - 0.34) / 0.22, 2)) * 0.36;
+        const topY = Math.min(ridge1, ridge2, ridge3) * h;
+
+        for (let y = Math.floor(topY / step) * step; y < h; y += step) {
+          const depth = (y - topY) / Math.max(1, h - topY);
+          const dist = Math.abs(x - pointerX);
+          const boost = dist < 80 ? (1 - dist / 80) * 0.45 : 0;
+          const alpha = Math.min(0.95, 0.14 + depth * 0.78 + boost);
+          const dotSize = Math.max(2, Math.min(6, 2 + depth * 4));
+          ctx.fillStyle = nx > 0.52 ? primary : muted;
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(x, y, dotSize, dotSize);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      pointerX = e.clientX - r.left;
+      drawMountain();
+    });
+    canvas.addEventListener('mouseleave', () => { pointerX = -999; drawMountain(); });
+    window.addEventListener('resize', drawMountain);
+    window.addEventListener('stemquest:themechange', drawMountain);
+    drawMountain();
+  </script>
+</body>
+</html>

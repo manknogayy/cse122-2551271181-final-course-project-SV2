@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng xếp hạng lớp — StemQuest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/teacher.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Điều hướng chính"></aside>
+    <header class="app-header" id="app-header"></header>
+    <main class="app-main">
+      
+      <section class="page-header">
+        <div>
+          <div class="page-eyebrow">Cách 3 · Trực quan hóa thành tích bằng HTML5 Canvas</div>
+          <h1 class="page-title">Bảng xếp hạng &amp; Thành tích lớp</h1>
+          <p class="page-subtitle">Biểu đồ cột &amp; đường tiến bộ vẽ bằng Canvas 2D thuần từ module dùng chung js/leaderboard.js.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary" id="btnExportLeaderboard">Xuất báo cáo CSV</button>
+        </div>
+      </section>
+
+      <section class="tc-toolbar" aria-label="Bộ lọc bảng xếp hạng">
+        <div class="tc-toolbar-group">
+          <select class="form-control" id="lbClassFilter" aria-label="Chọn lớp" style="width:auto;">
+            <option value="all">Toàn khối (10A1 &amp; 10A2)</option>
+            <option value="10A1">Lớp 10A1</option>
+            <option value="10A2">Lớp 10A2</option>
+          </select>
+          <select class="form-control" id="lbSubjectFilter" aria-label="Chọn phân môn" style="width:auto;">
+            <option value="all">Tổng hợp S–T–E–M</option>
+            <option value="sub_s">S · Khoa học</option>
+            <option value="sub_t">T · Công nghệ</option>
+            <option value="sub_e">E · Kỹ thuật</option>
+            <option value="sub_m">M · Toán học</option>
+          </select>
+          <div class="tc-filter-tabs">
+            <button type="button" class="tc-filter-tab is-active" data-chart="bar">Biểu đồ cột</button>
+            <button type="button" class="tc-filter-tab" data-chart="line">Biểu đồ tiến bộ</button>
+          </div>
+        </div>
+        <div class="lb-legend">
+          <span><i class="lb-legend-dot" style="background:var(--primary);"></i>Điểm tổng</span>
+          <span><i class="lb-legend-dot" style="background:var(--stem-s);"></i>Điểm dự án</span>
+        </div>
+      </section>
+
+      <div id="lbStateHost" class="is-hidden"></div>
+
+      <div id="lbContentHost">
+        <section class="lb-podium-grid" id="leaderboardPodium" aria-label="Top 3 dẫn đầu"></section>
+
+        <section class="card lb-canvas-card" aria-labelledby="canvasChartHeading">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="canvasChartHeading">Biểu đồ thành tích lớp học (HTML5 Canvas)</h2>
+              <div class="form-hint">Tự động sắc nét trên Retina (devicePixelRatio) &amp; đổi màu theo Dark Mode</div>
+            </div>
+            <span class="mono form-hint">Canvas 2D thuần</span>
+          </div>
+          <div class="card-body">
+            <div class="lb-canvas-wrap">
+              <canvas id="leaderboardCanvas" width="900" height="320" aria-label="Biểu đồ xếp hạng lớp STEM"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Bảng xếp hạng chi tiết">
+          <div class="card-header">
+            <h2 class="card-title">Bảng điểm chi tiết theo học sinh</h2>
+            <input class="form-control" type="search" id="lbSearch" placeholder="Tìm tên học sinh..." style="max-width:240px;">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table tc-grading-table">
+              <thead>
+                <tr>
+                  <th>Hạng</th>
+                  <th>Học sinh</th>
+                  <th>Lớp</th>
+                  <th>Dự án xong</th>
+                  <th>Điểm dự án</th>
+                  <th>Điểm thử thách</th>
+                  <th>Tổng điểm</th>
+                  <th>Huy hiệu</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    
+    </main>
+    <footer class="app-footer" id="app-footer"></footer>
+  </div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script type="module" src="../js/modules/teacher-leaderboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý thử thách — StemQuest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/teacher.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Điều hướng chính"></aside>
+    <header class="app-header" id="app-header"></header>
+    <main class="app-main">
+      
+      <section class="page-header">
+        <div>
+          <div class="page-eyebrow">Quản lý sân chơi thử thách</div>
+          <h1 class="page-title">Quản lý thử thách STEM</h1>
+          <p class="page-subtitle">Cấu hình đề thử thách 4 bước, đồng hồ đếm ngược, thang điểm và trạng thái vô hiệu hóa.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-primary" id="btnOpenChallengeForm">+ Tạo thử thách mới</button>
+        </div>
+      </section>
+
+      <section class="tc-toolbar" aria-label="Lọc thử thách">
+        <div class="tc-toolbar-group">
+          <input class="form-control tc-search-input" type="search" id="challengeSearch" placeholder="Tìm theo tên thử thách...">
+          <select class="form-control" id="challengeSubjectFilter" aria-label="Lọc phân môn" style="width:auto;">
+            <option value="all">Tất cả phân môn</option>
+            <option value="sub_s">S · Khoa học</option>
+            <option value="sub_t">T · Công nghệ</option>
+            <option value="sub_e">E · Kỹ thuật</option>
+            <option value="sub_m">M · Toán học</option>
+          </select>
+          <select class="form-control" id="challengeStatusFilter" aria-label="Lọc trạng thái" style="width:auto;">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="active">Đang kích hoạt</option>
+            <option value="disabled">Đã vô hiệu hóa</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <h2 class="card-title">Danh sách thử thách sân chơi</h2>
+          <span class="mono form-hint" id="challengeCount">00 thử thách</span>
+        </div>
+        <div id="challengeListHost"></div>
+      </section>
+
+      <section class="card" aria-labelledby="challengeFormTitle">
+        <div class="card-header">
+          <h2 class="card-title" id="challengeFormTitle">Biểu mẫu cấu hình thử thách 4 bước</h2>
+          <span class="badge badge-pending" id="challengeFormMode">Chế độ tạo mới</span>
+        </div>
+        <div class="card-body">
+          <form id="challengeForm" novalidate>
+            <input type="hidden" id="challengeId">
+            <div class="grid-4">
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="chlTitle">Tên thử thách <span class="form-required">*</span></label>
+                <input class="form-control" type="text" id="chlTitle" placeholder="VD: Thiết kế phao nổi tái chế chịu tải" required>
+                <span class="form-error" id="errChlTitle" aria-live="polite"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="chlSubject">Phân môn trọng tâm</label>
+                <select class="form-control" id="chlSubject">
+                  <option value="sub_s">S · Khoa học</option>
+                  <option value="sub_t">T · Công nghệ</option>
+                  <option value="sub_e">E · Kỹ thuật</option>
+                  <option value="sub_m">M · Toán học</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="chlTime">Thời gian (giây) <span class="form-required">*</span></label>
+                <input class="form-control mono" type="number" id="chlTime" min="60" max="3600" value="900" required>
+                <span class="form-error" id="errChlTime" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="chlPoints">Thang điểm tối đa <span class="form-required">*</span></label>
+                <input class="form-control mono" type="number" id="chlPoints" min="10" max="500" value="100" required>
+                <span class="form-error" id="errChlPoints" aria-live="polite"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="chlStatus">Trạng thái phát hành</label>
+                <select class="form-control" id="chlStatus">
+                  <option value="active">Kích hoạt ngay</option>
+                  <option value="disabled">Vô hiệu hóa (Nháp)</option>
+                </select>
+              </div>
+            </div>
+
+            <fieldset class="form-fieldset">
+              <legend>Nội dung 4 bước giải quyết vấn đề</legend>
+              <div class="tc-stage-grid">
+                <div class="tc-stage-box">
+                  <div class="tc-stage-title">BƯỚC 01 · QUAN SÁT</div>
+                  <textarea class="form-control" id="stage1" placeholder="Câu hỏi gợi mở phân tích hiện tượng..."></textarea>
+                </div>
+                <div class="tc-stage-box">
+                  <div class="tc-stage-title">BƯỚC 02 · GIẢ THUYẾT</div>
+                  <textarea class="form-control" id="stage2" placeholder="Yêu cầu đề xuất nguyên lý hoặc dự đoán..."></textarea>
+                </div>
+                <div class="tc-stage-box">
+                  <div class="tc-stage-title">BƯỚC 03 · THỰC HIỆN</div>
+                  <textarea class="form-control" id="stage3" placeholder="Hướng dẫn phương án tính toán hoặc lắp ráp..."></textarea>
+                </div>
+                <div class="tc-stage-box">
+                  <div class="tc-stage-title">BƯỚC 04 · KẾT LUẬN</div>
+                  <textarea class="form-control" id="stage4" placeholder="Câu hỏi tổng kết kiến thức liên môn..."></textarea>
+                </div>
+              </div>
+              <span class="form-error" id="errChlStages" aria-live="polite"></span>
+            </fieldset>
+
+            <fieldset class="form-fieldset">
+              <legend>Câu hỏi trắc nghiệm</legend>
+              <div class="tc-question-builder-list" id="questionBuilderList"></div>
+              <span class="form-error" id="errChlQuestions" aria-live="polite"></span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAddQuestion">+ Thêm câu hỏi</button>
+            </fieldset>
+
+            <div class="tc-inline-actions" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" id="btnResetChallengeForm">Đặt lại</button>
+              <button type="submit" class="btn btn-primary">Lưu thử thách</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    
+    </main>
+    <footer class="app-footer" id="app-footer"></footer>
+  </div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script type="module" src="../js/modules/teacher-challenges.js"></script>
+</body>
+</html>

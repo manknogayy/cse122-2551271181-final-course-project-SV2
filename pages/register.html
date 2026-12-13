@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký tài khoản — StemQuest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/teacher.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="tc-auth-shell">
+    <section class="tc-auth-brand-panel" aria-label="Giới thiệu StemQuest">
+      <div class="tc-auth-grid-bg"></div>
+      <div class="tc-auth-brand-top">
+        <a class="tc-auth-logo" href="../index.html">
+          <span class="app-brand-mark">SQ</span>
+          <span>StemQuest</span>
+        </a>
+      </div>
+      <div class="tc-auth-brand-body">
+        <p class="page-eyebrow">Nền tảng giáo dục STEM phổ thông</p>
+        <h1 class="tc-auth-headline">Kết nối <span>Khoa học, Công nghệ, Kỹ thuật</span> và Toán học trong một dự án.</h1>
+        <p class="tc-auth-lead">Đăng ký tài khoản Học sinh hoặc Giáo viên để tham gia sân chơi thử thách, thiết kế dự án liên môn và theo dõi thành tích trực quan.</p>
+        <ul class="tc-auth-feature-list">
+          <li class="tc-auth-feature-item"><span class="tc-auth-feature-code">01</span><span>Quản lý dự án liên môn theo giai đoạn, phân bổ rõ nhiệm vụ S–T–E–M.</span></li>
+          <li class="tc-auth-feature-item"><span class="tc-auth-feature-code">02</span><span>Chấm điểm Rubric 100 điểm và tự động đồng bộ bảng xếp hạng Canvas.</span></li>
+          <li class="tc-auth-feature-item"><span class="tc-auth-feature-code">03</span><span>Sân chơi thử thách 4 bước giải quyết vấn đề có đồng hồ đếm ngược.</span></li>
+        </ul>
+      </div>
+      <div class="tc-auth-brand-foot mono">CSE122 · BTL-36 · STEMQUEST</div>
+    </section>
+
+    <main class="tc-auth-form-panel">
+      <div class="tc-auth-card">
+        <div class="page-eyebrow">Tạo tài khoản mới</div>
+        <h2 class="page-title">Đăng ký StemQuest</h2>
+        <p class="page-subtitle" style="margin-bottom:24px;">Điền đầy đủ thông tin để lưu tài khoản vào hệ thống.</p>
+
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <span class="form-label">Vai trò đăng ký <span class="form-required">*</span></span>
+            <div class="tc-role-selector">
+              <div class="tc-role-option">
+                <input type="radio" id="roleStudent" name="role" value="student" checked>
+                <label for="roleStudent">
+                  <span class="tc-role-title">Học sinh</span>
+                  <span class="tc-role-desc">Làm dự án &amp; giải thử thách</span>
+                </label>
+              </div>
+              <div class="tc-role-option">
+                <input type="radio" id="roleTeacher" name="role" value="teacher">
+                <label for="roleTeacher">
+                  <span class="tc-role-title">Giáo viên</span>
+                  <span class="tc-role-desc">Thiết kế dự án &amp; chấm điểm</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regFullName">Họ và tên <span class="form-required">*</span></label>
+            <input class="form-control" type="text" id="regFullName" placeholder="VD: Nguyễn Văn An" required>
+            <span class="form-error" id="errFullName" aria-live="polite"></span>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="regUsername">Tên đăng nhập <span class="form-required">*</span></label>
+              <input class="form-control" type="text" id="regUsername" placeholder="student06" required>
+              <span class="form-error" id="errUsername" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regClassId">Mã lớp / Khối <span class="form-required">*</span></label>
+              <select class="form-control" id="regClassId" required>
+                <option value="">Chọn lớp</option>
+                <option value="10A1">Lớp 10A1</option>
+                <option value="10A2">Lớp 10A2</option>
+                <option value="11A1">Lớp 11A1</option>
+                <option value="12A1">Lớp 12A1</option>
+              </select>
+              <span class="form-error" id="errClassId" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Địa chỉ Email <span class="form-required">*</span></label>
+            <input class="form-control" type="email" id="regEmail" placeholder="an.nguyen@stemquest.edu.vn" required>
+            <span class="form-error" id="errEmail" aria-live="polite"></span>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Mật khẩu <span class="form-required">*</span></label>
+              <input class="form-control" type="password" id="regPassword" placeholder="Tối thiểu 6 ký tự" minlength="6" required>
+              <span class="form-error" id="errPassword" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirmPassword">Xác nhận mật khẩu <span class="form-required">*</span></label>
+              <input class="form-control" type="password" id="regConfirmPassword" placeholder="Nhập lại mật khẩu" minlength="6" required>
+              <span class="form-error" id="errConfirmPassword" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.8125rem;color:var(--text-muted);">
+              <input type="checkbox" id="regTerms" required>
+              <span>Tôi đồng ý với quy định học thuật và bảo mật của StemQuest.</span>
+            </label>
+            <span class="form-error" id="errTerms" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Tạo tài khoản</button>
+        </form>
+
+        <div class="tc-card-foot" style="margin-top:20px;font-size:0.875rem;">
+          <a href="teacher-dashboard.html">Về không gian Giáo viên</a>
+          <a href="forgot-password.html">Quên mật khẩu?</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script type="module" src="../js/modules/register-reset.js"></script>
+</body>
+</html>

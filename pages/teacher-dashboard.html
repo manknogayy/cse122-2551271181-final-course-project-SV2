@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan Giáo viên — StemQuest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/teacher.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Điều hướng chính"></aside>
+    <header class="app-header" id="app-header"></header>
+    <main class="app-main">
+      
+      <section class="page-header">
+        <div>
+          <div class="page-eyebrow">Không gian giảng dạy STEM</div>
+          <h1 class="page-title">Tổng quan lớp học</h1>
+          <p class="page-subtitle">Theo dõi trực tiếp tiến độ dự án liên môn, bài nộp đang chờ chấm và thứ hạng học sinh.</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-secondary" href="teacher-challenge-manage.html">Quản lý thử thách</a>
+          <a class="btn btn-primary" href="teacher-project-design.html">+ Thiết kế dự án mới</a>
+        </div>
+      </section>
+
+      <div id="dashboardStateHost" class="is-hidden"></div>
+
+      <div id="dashboardContentHost">
+        <section class="tc-kpi-strip" aria-label="Chỉ số tổng quan">
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Dự án đang mở</div>
+            <div class="tc-kpi-value" id="kpiProjects">00</div>
+            <div class="tc-kpi-meta is-up">Phủ đủ 4 phân môn S–T–E–M</div>
+          </article>
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Bài nộp chờ chấm</div>
+            <div class="tc-kpi-value" id="kpiPending">00</div>
+            <div class="tc-kpi-meta is-warn">Cần chấm điểm &amp; phản hồi</div>
+          </article>
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Thử thách hoạt động</div>
+            <div class="tc-kpi-value" id="kpiChallenges">00</div>
+            <div class="tc-kpi-meta">Sân chơi 4 bước thời gian thực</div>
+          </article>
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Điểm trung bình đã chấm</div>
+            <div class="tc-kpi-value" id="kpiAvgScore">0.0</div>
+            <div class="tc-kpi-meta is-up">Đồng bộ tự động từ submissions</div>
+          </article>
+        </section>
+
+        <section class="tc-dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Bài nộp gần đây</h2>
+              <a class="btn btn-ghost btn-sm" href="teacher-grading.html">Xem tất cả</a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table tc-grading-table">
+                <thead>
+                  <tr>
+                    <th>Học sinh</th>
+                    <th>Bài nộp</th>
+                    <th>Phân môn</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardSubmissionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Top 4 Bảng xếp hạng</h2>
+              <a class="btn btn-ghost btn-sm" href="teacher-leaderboard.html">Mở Canvas</a>
+            </div>
+            <div class="card-body" id="dashboardTopLeaderboard" style="display:flex;flex-direction:column;gap:14px;"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Tiến độ các dự án liên môn đang triển khai</h2>
+            <a class="btn btn-ghost btn-sm" href="teacher-project-design.html">Quản lý dự án</a>
+          </div>
+          <div class="card-body grid-3" id="dashboardProjectsGrid"></div>
+        </section>
+      </div>
+    
+    </main>
+    <footer class="app-footer" id="app-footer"></footer>
+  </div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script type="module" src="../js/modules/teacher-dashboard.js"></script>
+</body>
+</html>

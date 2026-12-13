@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>403 Không có quyền truy cập — StemQuest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/teacher.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <main class="tc-auth-centered">
+    <section class="tc-auth-card" style="text-align:center;">
+      <div class="page-eyebrow">Role Guard · 403 Forbidden</div>
+      <h1 class="page-title" style="margin-bottom:10px;">Không đủ quyền truy cập</h1>
+      <p class="tc-muted-copy" style="margin-bottom:20px;">
+        Vai trò hiện tại không được phép truy cập trang Giáo viên. Hãy đổi lại vai trò <strong>Giáo viên (SV2)</strong> trên thanh OBS / DEV BAR góc dưới phải.
+      </p>
+      <div class="tc-inline-actions" style="justify-content:center;">
+        <a class="btn btn-primary" href="../index.html">Về Trang chủ</a>
+        <a class="btn btn-secondary" href="teacher-dashboard.html">Thử lại trang Giáo viên</a>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { applySavedTheme, mountDemoBar } from '../js/main.js';
+    applySavedTheme();
+    mountDemoBar();
+  </script>
+</body>
+</html>
