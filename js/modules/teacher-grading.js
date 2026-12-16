@@ -1,11 +1,17 @@
 import { create, getAll, update } from '../api.js';
 import { rankScores } from '../leaderboard.js';
-import { escapeHTML, formatDateTime, initApp, refreshNavBadges, renderState, showToast } from '../main.js';
+import { escapeHTML, formatDateTime, getSubjectMeta, initApp, refreshNavBadges, renderState, showToast } from '../main.js';
 
 let submissionsCache = [];
+let challengesCache = [];
+let scoresCache = [];
 let activeSubmission = null;
+let activeMaxScore = 100;
+let activeRubricCaps = { stem: 40, creative: 30, practical: 30 };
 let statusFilter = 'all';
+let subjectFilter = 'all';
 let typeFilter = 'all';
+let sortMode = 'pending-first';
 let searchKeyword = '';
 let viewMode = 'table';
 
@@ -15,7 +21,6 @@ const STATUS_META = {
   rejected: { text: 'Bị từ chối', cls: 'badge-rejected' }
 };
 
-const MAX_TOTAL_SCORE = 100;
 const listHost = document.getElementById('gradingListHost');
 const summaryEl = document.getElementById('gradingSummary');
 const modalEl = document.getElementById('gradingModal');
@@ -25,35 +30,124 @@ const scoreStem = document.getElementById('scoreStem');
 const scoreCreative = document.getElementById('scoreCreative');
 const scorePractical = document.getElementById('scorePractical');
 const totalEl = document.getElementById('rubricTotalScore');
+const fillBarEl = document.getElementById('rubricFillBar');
+const syncPreviewEl = document.getElementById('gradingSyncPreview');
+const decisionEl = document.getElementById('gradingDecision');
+const submitBtnEl = document.getElementById('btnSubmitGrading');
+
+function getSubmissionMaxScore(submission) {
+  if (typeof submission?.maxScore === 'number' && submission.maxScore > 0) {
+    return submission.maxScore;
+  }
+  if (submission?.type === 'challenge') {
+    const ch = challengesCache.find((c) => c.id === submission.targetId);
+    if (ch && Number(ch.points) > 0) return Number(ch.points);
+  }
+  return 100;
+}
+
+function getRubricCaps(maxScore) {
+  const stem = Math.round(maxScore * 0.4);
+  const creative = Math.round(maxScore * 0.3);
+  const practical = Math.max(0, maxScore - stem - creative);
+  return { stem, creative, practical };
+}
 
 function computeRubricTotal() {
   const total = (Number(scoreStem.value) || 0) + (Number(scoreCreative.value) || 0) + (Number(scorePractical.value) || 0);
-  totalEl.textContent = `${total} / ${MAX_TOTAL_SCORE}`;
+  totalEl.textContent = `${total} / ${activeMaxScore}`;
+  if (fillBarEl) {
+    const pct = activeMaxScore > 0 ? Math.max(0, Math.min(100, Math.round((total / activeMaxScore) * 100))) : 0;
+    fillBarEl.style.width = `${pct}%`;
+    fillBarEl.style.background = decisionEl?.value === 'rejected' ? 'var(--status-rejected)' : 'var(--primary)';
+  }
+  updateSyncPreview(total);
   return total;
 }
 
-function updateTabCounters() {
-  const labels = { all: 'Tất cả', pending: 'Đang chờ', completed: 'Hoàn thành', rejected: 'Bị từ chối' };
+/* Xem trước thay đổi điểm & thứ hạng khi đồng bộ sang scores */
+function updateSyncPreview(totalScore) {
+  if (!syncPreviewEl || !activeSubmission) return;
+  const decision = decisionEl?.value || 'completed';
+  const previousScore = activeSubmission.status === 'completed' ? Number(activeSubmission.score) || 0 : 0;
+  const nextScore = decision === 'completed' ? totalScore : 0;
+  const delta = nextScore - previousScore;
+  const existing = scoresCache.find((s) => s.studentId === activeSubmission.studentId);
+  const currentTotal = existing ? Number(existing.score) || 0 : 0;
+  const projectedTotal = Math.max(0, currentTotal + delta);
+
+  const simulated = existing
+    ? scoresCache.map((s) => (s.id === existing.id ? { ...s, score: projectedTotal } : s))
+    : (nextScore > 0 ? [...scoresCache, { studentId: activeSubmission.studentId, studentName: activeSubmission.studentName, score: projectedTotal }] : scoresCache);
+  const ranked = rankScores(simulated);
+  const nextRankIdx = ranked.findIndex((s) => s.studentId === activeSubmission.studentId);
+  const rankText = nextRankIdx >= 0 ? `#${nextRankIdx + 1}` : 'Chưa xếp hạng';
+  const deltaLabel = delta >= 0 ? `+${delta}` : String(delta);
+
+  syncPreviewEl.textContent = existing
+    ? `Đồng bộ scores: ${currentTotal} đ → ${projectedTotal} đ (${deltaLabel} đ) · Dự kiến ${rankText}`
+    : (nextScore > 0
+      ? `Tạo mới bản ghi scores: ${projectedTotal} đ · Dự kiến ${rankText}`
+      : 'Từ chối bài nộp: không cộng điểm vào bảng xếp hạng');
+}
+
+function updateDecisionButton() {
+  if (!submitBtnEl || !decisionEl) return;
+  const isReject = decisionEl.value === 'rejected';
+  submitBtnEl.textContent = isReject ? 'Từ chối & Gửi phản hồi' : 'Duyệt & Đồng bộ BXH';
+  submitBtnEl.className = isReject ? 'btn btn-danger' : 'btn btn-primary';
+  computeRubricTotal();
+}
+
+function updateStatsAndCounters() {
   const counts = {
     all: submissionsCache.length,
     pending: submissionsCache.filter((s) => s.status === 'pending').length,
     completed: submissionsCache.filter((s) => s.status === 'completed').length,
     rejected: submissionsCache.filter((s) => s.status === 'rejected').length
   };
+  const labels = { all: 'Tất cả', pending: 'Đang chờ', completed: 'Hoàn thành', rejected: 'Bị từ chối' };
   Object.keys(counts).forEach((key) => {
     const tab = document.querySelector(`[data-status="${key}"]`);
     if (tab) tab.textContent = `${labels[key]} (${counts[key]})`;
   });
+
+  const completedSubs = submissionsCache.filter((s) => s.status === 'completed' && typeof s.score === 'number');
+  const avg = completedSubs.length
+    ? (completedSubs.reduce((sum, s) => sum + s.score, 0) / completedSubs.length).toFixed(1)
+    : '0.0';
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText('gradeStatPending', String(counts.pending).padStart(2, '0'));
+  setText('gradeStatCompleted', String(counts.completed).padStart(2, '0'));
+  setText('gradeStatRejected', String(counts.rejected).padStart(2, '0'));
+  setText('gradeStatAvg', avg);
 }
 
 function renderSubmissions() {
-  updateTabCounters();
+  updateStatsAndCounters();
   const filtered = submissionsCache.filter((item) => {
     const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+    const matchSubject = subjectFilter === 'all' || item.subjectId === subjectFilter;
     const matchType = typeFilter === 'all' || item.type === typeFilter;
     const q = searchKeyword.toLowerCase();
     const matchQuery = !q || item.studentName.toLowerCase().includes(q) || item.targetTitle.toLowerCase().includes(q) || item.id.toLowerCase().includes(q);
-    return matchStatus && matchType && matchQuery;
+    return matchStatus && matchSubject && matchType && matchQuery;
+  });
+
+  const orderWeight = { pending: 0, rejected: 1, completed: 2 };
+  filtered.sort((a, b) => {
+    if (sortMode === 'score-desc') {
+      return (Number(b.score) || -1) - (Number(a.score) || -1);
+    }
+    if (sortMode === 'pending-first') {
+      const diff = (orderWeight[a.status] ?? 9) - (orderWeight[b.status] ?? 9);
+      if (diff !== 0) return diff;
+    }
+    return new Date(b.submittedAt) - new Date(a.submittedAt);
   });
 
   summaryEl.textContent = `${filtered.length} bài nộp`;
@@ -69,7 +163,9 @@ function renderSubmissions() {
   if (viewMode === 'card') {
     listHost.innerHTML = `<div class="tc-grading-cards">${filtered.map((item) => {
       const st = STATUS_META[item.status] || STATUS_META.pending;
-      const scoreText = typeof item.score === 'number' ? `${item.score} / 100` : 'Chưa chấm';
+      const sub = getSubjectMeta(item.subjectId);
+      const maxScore = getSubmissionMaxScore(item);
+      const scoreText = typeof item.score === 'number' ? `${item.score} / ${maxScore}` : 'Chưa chấm';
       return `
         <article class="tc-project-card">
           <div class="tc-project-head">
@@ -78,6 +174,10 @@ function renderSubmissions() {
               <h3 class="tc-project-title">${escapeHTML(item.studentName)}</h3>
             </div>
             <span class="badge ${st.cls}">${st.text}</span>
+          </div>
+          <div class="tc-stem-tags">
+            <span class="badge ${sub.cls}">${escapeHTML(sub.label)}</span>
+            <span class="badge ${item.type === 'project' ? 'badge-stem-s' : 'badge-stem-t'}">${item.type === 'project' ? 'Dự án' : 'Thử thách'}</span>
           </div>
           <p class="tc-muted-copy"><strong>${escapeHTML(item.targetTitle)}</strong> — ${escapeHTML(item.content)}</p>
           <div class="tc-card-foot">
@@ -95,26 +195,29 @@ function renderSubmissions() {
   listHost.innerHTML = `
     <div class="table-wrap">
       <table class="data-table tc-grading-table">
+        <caption class="sr-only">Danh sách bài nộp học sinh chờ chấm điểm và phản hồi</caption>
         <thead>
           <tr>
-            <th>Học sinh</th>
-            <th>Bài nộp</th>
-            <th>Loại</th>
-            <th>Thời gian</th>
-            <th>Trạng thái</th>
-            <th>Điểm</th>
-            <th>Thao tác</th>
+            <th scope="col">Học sinh</th>
+            <th scope="col">Bài nộp</th>
+            <th scope="col">Phân môn</th>
+            <th scope="col">Thời gian</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Điểm</th>
+            <th scope="col">Thao tác</th>
           </tr>
         </thead>
         <tbody>
           ${filtered.map((item) => {
             const st = STATUS_META[item.status] || STATUS_META.pending;
-            const scoreText = typeof item.score === 'number' ? `${item.score} / 100` : '— / 100';
+            const sub = getSubjectMeta(item.subjectId);
+            const maxScore = getSubmissionMaxScore(item);
+            const scoreText = typeof item.score === 'number' ? `${item.score} / ${maxScore}` : `— / ${maxScore}`;
             return `
               <tr>
                 <td data-label="Học sinh"><strong>${escapeHTML(item.studentName)}</strong><div class="form-hint">${escapeHTML(item.classId)} · ${escapeHTML(item.id.toUpperCase())}</div></td>
-                <td data-label="Bài nộp">${escapeHTML(item.targetTitle)}</td>
-                <td data-label="Loại"><span class="badge ${item.type === 'project' ? 'badge-stem-s' : 'badge-stem-t'}">${item.type === 'project' ? 'Dự án' : 'Thử thách'}</span></td>
+                <td data-label="Bài nộp">${escapeHTML(item.targetTitle)}<div class="form-hint">${item.type === 'project' ? 'Dự án liên môn' : 'Thử thách 4 bước'}</div></td>
+                <td data-label="Phân môn"><span class="badge ${sub.cls}">${escapeHTML(sub.label)}</span></td>
                 <td data-label="Thời gian" class="mono">${escapeHTML(formatDateTime(item.submittedAt))}</td>
                 <td data-label="Trạng thái"><span class="badge ${st.cls}">${st.text}</span></td>
                 <td data-label="Điểm" class="mono"><strong>${scoreText}</strong></td>
@@ -134,13 +237,23 @@ function renderSubmissions() {
 
 function openGradingModal(submission) {
   activeSubmission = submission;
+  activeMaxScore = getSubmissionMaxScore(submission);
+  activeRubricCaps = getRubricCaps(activeMaxScore);
+
   const st = STATUS_META[submission.status] || STATUS_META.pending;
+  const sub = getSubjectMeta(submission.subjectId);
   document.getElementById('modalSubmCode').textContent = `${submission.id.toUpperCase()} · ${submission.classId}`;
   const stEl = document.getElementById('modalSubmStatus');
   stEl.textContent = st.text;
   stEl.className = `badge ${st.cls}`;
   document.getElementById('modalStudentInfo').textContent = `${submission.studentName} — ${submission.targetTitle}`;
+  document.getElementById('modalMetaTags').innerHTML = `
+    <span class="badge ${sub.cls}">${escapeHTML(sub.label)}</span>
+    <span class="badge ${submission.type === 'project' ? 'badge-stem-s' : 'badge-stem-t'}">${submission.type === 'project' ? 'Dự án' : 'Thử thách'}</span>
+    <span class="badge badge-archived">Thang ${activeMaxScore} đ</span>
+  `;
   document.getElementById('modalSubmContent').textContent = submission.content;
+
   const fileName = submission.fileUrl || 'khong-co-tep.pdf';
   fileLinkBtn.textContent = `Xem tệp đính kèm: ${fileName}`;
   fileLinkBtn.setAttribute('aria-expanded', 'false');
@@ -151,16 +264,30 @@ function openGradingModal(submission) {
     <p class="tc-muted-copy" style="margin-top:4px;">Tóm tắt nội dung: ${escapeHTML(submission.content)}</p>
   `;
 
-  const rubric = submission.rubric || { stem: 34, creative: 25, practical: 26 };
-  scoreStem.value = rubric.stem;
-  scoreCreative.value = rubric.creative;
-  scorePractical.value = rubric.practical;
-  document.getElementById('gradingDecision').value = submission.status === 'rejected' ? 'rejected' : 'completed';
+  document.getElementById('rubricLegend').textContent = `Tiêu chí Rubric (Thang 0–${activeMaxScore})`;
+  document.getElementById('hintStem').textContent = `Tối đa ${activeRubricCaps.stem} điểm`;
+  document.getElementById('hintCreative').textContent = `Tối đa ${activeRubricCaps.creative} điểm`;
+  document.getElementById('hintPractical').textContent = `Tối đa ${activeRubricCaps.practical} điểm`;
+  scoreStem.max = String(activeRubricCaps.stem);
+  scoreCreative.max = String(activeRubricCaps.creative);
+  scorePractical.max = String(activeRubricCaps.practical);
+
+  const defaultRubric = {
+    stem: Math.round(activeRubricCaps.stem * 0.85),
+    creative: Math.round(activeRubricCaps.creative * 0.85),
+    practical: Math.round(activeRubricCaps.practical * 0.85)
+  };
+  const rubric = submission.rubric || defaultRubric;
+  scoreStem.value = Math.min(activeRubricCaps.stem, Number(rubric.stem) ?? defaultRubric.stem);
+  scoreCreative.value = Math.min(activeRubricCaps.creative, Number(rubric.creative) ?? defaultRubric.creative);
+  scorePractical.value = Math.min(activeRubricCaps.practical, Number(rubric.practical) ?? defaultRubric.practical);
+
+  decisionEl.value = submission.status === 'rejected' ? 'rejected' : 'completed';
   document.getElementById('gradingFeedback').value = submission.feedback || '';
   document.getElementById('errGradingRubric').textContent = '';
   document.getElementById('errGradingFeedback').textContent = '';
 
-  computeRubricTotal();
+  updateDecisionButton();
   modalEl.classList.remove('is-hidden');
 }
 
@@ -170,8 +297,8 @@ function closeGradingModal() {
   activeSubmission = null;
 }
 
-/* Đồng bộ điểm mới chấm từ submissions sang thực thể scores */
-async function syncScores(submission, newScore, decision, feedbackText) {
+/* Đồng bộ điểm mới chấm từ submissions sang thực thể scores và tính lại rank toàn bảng */
+async function syncScores(submission, newScore, maxScore, decision, feedbackText) {
   const scores = await getAll('scores');
   const existing = scores.find((s) => s.studentId === submission.studentId);
   const previousScore = submission.status === 'completed' ? Number(submission.score) || 0 : 0;
@@ -182,25 +309,28 @@ async function syncScores(submission, newScore, decision, feedbackText) {
     : 0;
 
   if (existing) {
-    if (delta !== 0 || projectCountDelta !== 0) {
-      const nextProject = Math.max(0, (Number(existing.projectScore) || 0) + (submission.type === 'project' ? delta : 0));
-      const nextChallenge = Math.max(0, (Number(existing.challengeScore) || 0) + (submission.type === 'challenge' ? delta : 0));
-      const nextTotal = Math.max(0, (Number(existing.score) || 0) + delta);
-      const completedProjects = Math.max(0, (Number(existing.completedProjects) || 0) + projectCountDelta);
-      const history = Array.isArray(existing.history) ? [...existing.history.slice(1), nextTotal] : [nextTotal];
-      const badge = nextTotal >= 250 ? 'Nhà phát minh STEM' : nextTotal >= 220 ? 'Chuyên gia giải pháp' : 'Đang bứt phá';
-      await update('scores', existing.id, {
-        submissionId: submission.id,
-        projectScore: nextProject,
-        challengeScore: nextChallenge,
-        score: nextTotal,
-        completedProjects,
-        history,
-        badge,
-        feedback: feedbackText || existing.feedback || 'Đã cập nhật điểm đánh giá.',
-        updatedAt: new Date().toISOString()
-      });
-    }
+    const nextProject = Math.max(0, (Number(existing.projectScore) || 0) + (submission.type === 'project' ? delta : 0));
+    const nextChallenge = Math.max(0, (Number(existing.challengeScore) || 0) + (submission.type === 'challenge' ? delta : 0));
+    const nextTotal = Math.max(0, (Number(existing.score) || 0) + delta);
+    const completedProjects = Math.max(0, (Number(existing.completedProjects) || 0) + projectCountDelta);
+    const history = delta !== 0
+      ? (Array.isArray(existing.history) ? [...existing.history.slice(1), nextTotal] : [nextTotal])
+      : existing.history;
+    const badge = nextTotal >= 250 ? 'Nhà phát minh STEM' : nextTotal >= 220 ? 'Chuyên gia giải pháp' : 'Đang bứt phá';
+
+    await update('scores', existing.id, {
+      submissionId: submission.id,
+      projectScore: nextProject,
+      challengeScore: nextChallenge,
+      score: nextTotal,
+      maxScore,
+      completedProjects,
+      history,
+      badge,
+      feedback: feedbackText || existing.feedback || 'Đã cập nhật điểm đánh giá.',
+      gradedBy: 'usr_02',
+      updatedAt: new Date().toISOString()
+    });
   } else if (nextScore > 0) {
     await create('scores', {
       studentId: submission.studentId,
@@ -211,9 +341,10 @@ async function syncScores(submission, newScore, decision, feedbackText) {
       projectScore: submission.type === 'project' ? nextScore : 0,
       challengeScore: submission.type === 'challenge' ? nextScore : 0,
       score: nextScore,
+      maxScore,
       completedProjects: submission.type === 'project' ? 1 : 0,
       history: [0.7, 0.8, 0.85, 0.92, 1].map((r) => Math.round(nextScore * r)),
-      badge: 'Học sinh tích cực',
+      badge: nextScore >= 90 ? 'Tiên phong STEM' : 'Học sinh tích cực',
       feedback: feedbackText || 'Hoàn thành tốt yêu cầu STEM.',
       gradedBy: 'usr_02',
       updatedAt: new Date().toISOString()
@@ -225,12 +356,20 @@ async function syncScores(submission, newScore, decision, feedbackText) {
   await Promise.all(rankedScores.map((score, index) => (
     Number(score.rank) === index + 1 ? Promise.resolve() : update('scores', score.id, { rank: index + 1 })
   )));
+  scoresCache = rankedScores;
 }
 
 async function loadSubmissions() {
   renderState(listHost, 'loading', { title: 'Đang tải danh sách bài nộp...' });
   try {
-    submissionsCache = await getAll('submissions');
+    const [submissions, challenges, scores] = await Promise.all([
+      getAll('submissions'),
+      getAll('challenges'),
+      getAll('scores')
+    ]);
+    submissionsCache = submissions;
+    challengesCache = challenges;
+    scoresCache = scores;
     renderSubmissions();
     const queryId = new URLSearchParams(window.location.search).get('id');
     if (queryId) {
@@ -249,6 +388,7 @@ async function loadSubmissions() {
 }
 
 [scoreStem, scoreCreative, scorePractical].forEach((inp) => inp?.addEventListener('input', computeRubricTotal));
+decisionEl?.addEventListener('change', updateDecisionButton);
 
 fileLinkBtn?.addEventListener('click', () => {
   const isHidden = filePreviewBox.classList.toggle('is-hidden');
@@ -281,15 +421,15 @@ document.getElementById('gradingForm')?.addEventListener('submit', async (e) => 
   const s1 = Number(scoreStem.value);
   const s2 = Number(scoreCreative.value);
   const s3 = Number(scorePractical.value);
-  const decision = document.getElementById('gradingDecision').value;
+  const decision = decisionEl.value;
   const feedback = document.getElementById('gradingFeedback').value.trim();
 
   if (
-    !Number.isFinite(s1) || s1 < 0 || s1 > 40 ||
-    !Number.isFinite(s2) || s2 < 0 || s2 > 30 ||
-    !Number.isFinite(s3) || s3 < 0 || s3 > 30
+    !Number.isFinite(s1) || s1 < 0 || s1 > activeRubricCaps.stem ||
+    !Number.isFinite(s2) || s2 < 0 || s2 > activeRubricCaps.creative ||
+    !Number.isFinite(s3) || s3 < 0 || s3 > activeRubricCaps.practical
   ) {
-    document.getElementById('errGradingRubric').textContent = 'Điểm rubric phải nằm trong khoảng 0–40, 0–30, 0–30.';
+    document.getElementById('errGradingRubric').textContent = `Điểm rubric phải nằm trong khoảng 0–${activeRubricCaps.stem}, 0–${activeRubricCaps.creative}, 0–${activeRubricCaps.practical}.`;
     return;
   }
 
@@ -299,34 +439,37 @@ document.getElementById('gradingForm')?.addEventListener('submit', async (e) => 
   }
 
   const totalScore = s1 + s2 + s3;
-  if (totalScore < 0 || totalScore > MAX_TOTAL_SCORE) {
-    document.getElementById('errGradingRubric').textContent = `Tổng điểm hợp lệ từ 0 đến ${MAX_TOTAL_SCORE}.`;
+  if (totalScore < 0 || totalScore > activeMaxScore) {
+    document.getElementById('errGradingRubric').textContent = `Tổng điểm hợp lệ từ 0 đến ${activeMaxScore}.`;
     return;
   }
 
-  const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
-  if (submitBtn) submitBtn.disabled = true;
+  if (submitBtnEl) submitBtnEl.disabled = true;
 
   try {
     const resolvedFeedback = feedback || 'Đạt yêu cầu bài tập STEM.';
     await update('submissions', activeSubmission.id, {
       status: decision,
       score: totalScore,
+      maxScore: activeMaxScore,
       rubric: { stem: s1, creative: s2, practical: s3 },
       feedback: resolvedFeedback
     });
 
-    await syncScores(activeSubmission, totalScore, decision, resolvedFeedback);
+    await syncScores(activeSubmission, totalScore, activeMaxScore, decision, resolvedFeedback);
 
     await create('notifications', {
       userId: 'usr_02',
       category: 'submission',
       badgeText: decision === 'completed' ? 'Hoàn thành' : 'Bị từ chối',
       badgeClass: decision === 'completed' ? 'badge-completed' : 'badge-rejected',
-      title: `Đã chấm ${totalScore}/${MAX_TOTAL_SCORE} cho ${activeSubmission.studentName}`,
-      message: `${activeSubmission.targetTitle} · ${feedback || 'Đã đồng bộ sang bảng xếp hạng.'}`,
+      title: decision === 'completed'
+        ? `Đã chấm ${totalScore}/${activeMaxScore} cho ${activeSubmission.studentName}`
+        : `Đã từ chối bài nộp của ${activeSubmission.studentName}`,
+      message: `${activeSubmission.targetTitle} · ${resolvedFeedback}`,
       actionUrl: 'teacher-leaderboard.html',
       actionLabel: 'Xem BXH',
+      status: 'active',
       isRead: false
     });
 
@@ -336,6 +479,7 @@ document.getElementById('gradingForm')?.addEventListener('submit', async (e) => 
         ...submissionsCache[idx],
         status: decision,
         score: totalScore,
+        maxScore: activeMaxScore,
         rubric: { stem: s1, creative: s2, practical: s3 },
         feedback: resolvedFeedback
       };
@@ -346,14 +490,14 @@ document.getElementById('gradingForm')?.addEventListener('submit', async (e) => 
     refreshNavBadges();
     showToast(
       decision === 'completed'
-        ? `Đã lưu ${totalScore}/${MAX_TOTAL_SCORE}, đồng bộ BXH & gửi thông báo.`
+        ? `Đã lưu ${totalScore}/${activeMaxScore}, đồng bộ BXH & gửi thông báo.`
         : 'Đã chuyển trạng thái Bị từ chối và gửi phản hồi.',
       'success'
     );
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
-    if (submitBtn) submitBtn.disabled = false;
+    if (submitBtnEl) submitBtnEl.disabled = false;
   }
 });
 
@@ -376,7 +520,9 @@ document.querySelectorAll('[data-view-mode]').forEach((btn) => {
 });
 
 document.getElementById('gradingSearch')?.addEventListener('input', (e) => { searchKeyword = e.target.value.trim(); renderSubmissions(); });
+document.getElementById('gradingSubjectFilter')?.addEventListener('change', (e) => { subjectFilter = e.target.value; renderSubmissions(); });
 document.getElementById('gradingTypeFilter')?.addEventListener('change', (e) => { typeFilter = e.target.value; renderSubmissions(); });
+document.getElementById('gradingSort')?.addEventListener('change', (e) => { sortMode = e.target.value; renderSubmissions(); });
 
 const user = initApp({
   allowedRoles: ['teacher', 'admin'],

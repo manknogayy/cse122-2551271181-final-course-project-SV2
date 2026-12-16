@@ -25,6 +25,29 @@
         </div>
       </section>
 
+      <section class="tc-kpi-strip" aria-label="Thống kê chấm điểm">
+        <article class="tc-kpi-item">
+          <div class="tc-kpi-label">Chờ chấm</div>
+          <div class="tc-kpi-value" id="gradeStatPending">00</div>
+          <div class="tc-kpi-meta is-warn">Cần xử lý ngay</div>
+        </article>
+        <article class="tc-kpi-item">
+          <div class="tc-kpi-label">Đã duyệt đạt</div>
+          <div class="tc-kpi-value" id="gradeStatCompleted">00</div>
+          <div class="tc-kpi-meta is-up">Đã cộng vào BXH</div>
+        </article>
+        <article class="tc-kpi-item">
+          <div class="tc-kpi-label">Bị từ chối</div>
+          <div class="tc-kpi-value" id="gradeStatRejected">00</div>
+          <div class="tc-kpi-meta">Chờ học sinh nộp lại</div>
+        </article>
+        <article class="tc-kpi-item">
+          <div class="tc-kpi-label">Điểm TB bài duyệt</div>
+          <div class="tc-kpi-value" id="gradeStatAvg">0.0</div>
+          <div class="tc-kpi-meta">Tính trên bài hoàn thành</div>
+        </article>
+      </section>
+
       <section class="tc-toolbar" aria-label="Bộ lọc bài nộp">
         <div class="tc-filter-tabs" role="tablist">
           <button type="button" class="tc-filter-tab is-active" data-status="all">Tất cả</button>
@@ -34,10 +57,22 @@
         </div>
         <div class="tc-toolbar-group">
           <input class="form-control tc-search-input" type="search" id="gradingSearch" placeholder="Tìm học sinh hoặc bài nộp...">
+          <select class="form-control" id="gradingSubjectFilter" aria-label="Lọc phân môn" style="width:auto;">
+            <option value="all">Tất cả phân môn</option>
+            <option value="sub_s">S · Khoa học</option>
+            <option value="sub_t">T · Công nghệ</option>
+            <option value="sub_e">E · Kỹ thuật</option>
+            <option value="sub_m">M · Toán học</option>
+          </select>
           <select class="form-control" id="gradingTypeFilter" aria-label="Lọc loại bài nộp" style="width:auto;">
             <option value="all">Tất cả loại</option>
             <option value="project">Dự án liên môn</option>
             <option value="challenge">Thử thách</option>
+          </select>
+          <select class="form-control" id="gradingSort" aria-label="Sắp xếp bài nộp" style="width:auto;">
+            <option value="pending-first">Chờ chấm trước</option>
+            <option value="recent">Mới nhất</option>
+            <option value="score-desc">Điểm cao nhất</option>
           </select>
           <div class="tc-filter-tabs" aria-label="Chế độ hiển thị">
             <button type="button" class="tc-filter-tab is-active" data-view-mode="table">Bảng</button>
@@ -68,7 +103,10 @@
           </div>
           <div class="card-body">
             <div style="padding:12px;background:var(--bg-body);border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:16px;font-size:0.875rem;">
-              <div><strong id="modalStudentInfo">—</strong></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong id="modalStudentInfo">—</strong>
+                <div class="tc-stem-tags" id="modalMetaTags"></div>
+              </div>
               <p class="tc-muted-copy" id="modalSubmContent" style="margin:6px 0;"></p>
               <button type="button" class="btn btn-ghost btn-sm" id="modalFileLink" aria-expanded="false" style="padding-left:0;">Tệp đính kèm</button>
               <div class="tc-file-preview is-hidden" id="modalFilePreviewBox"></div>
@@ -76,44 +114,47 @@
 
             <form id="gradingForm" novalidate>
               <fieldset class="form-fieldset">
-                <legend>Tiêu chí Rubric (Thang 0–100)</legend>
+                <legend id="rubricLegend">Tiêu chí Rubric (Thang 0–100)</legend>
                 <div class="tc-rubric-item">
                   <div>
                     <label class="form-label" for="scoreStem">Vận dụng kiến thức liên môn S–T–E–M</label>
-                    <div class="form-hint">Tối đa 40 điểm</div>
+                    <div class="form-hint" id="hintStem">Tối đa 40 điểm</div>
                   </div>
                   <input class="form-control mono" type="number" id="scoreStem" min="0" max="40" value="34" required>
                 </div>
                 <div class="tc-rubric-item">
                   <div>
                     <label class="form-label" for="scoreCreative">Tính sáng tạo &amp; Giải pháp thiết kế</label>
-                    <div class="form-hint">Tối đa 30 điểm</div>
+                    <div class="form-hint" id="hintCreative">Tối đa 30 điểm</div>
                   </div>
                   <input class="form-control mono" type="number" id="scoreCreative" min="0" max="30" value="25" required>
                 </div>
                 <div class="tc-rubric-item">
                   <div>
                     <label class="form-label" for="scorePractical">Tính khả thi &amp; Trình bày báo cáo</label>
-                    <div class="form-hint">Tối đa 30 điểm</div>
+                    <div class="form-hint" id="hintPractical">Tối đa 30 điểm</div>
                   </div>
                   <input class="form-control mono" type="number" id="scorePractical" min="0" max="30" value="26" required>
                 </div>
                 <span class="form-error" id="errGradingRubric" aria-live="polite"></span>
               </fieldset>
 
-              <div class="tc-rubric-total">
-                <div>
-                  <div style="font-weight:600;font-size:0.875rem;">Tổng điểm quy đổi</div>
-                  <div class="form-hint">Tự động cập nhật vào bảng scores &amp; notifications</div>
+              <div class="tc-rubric-total" style="flex-direction:column;align-items:stretch;gap:10px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                  <div>
+                    <div style="font-weight:600;font-size:0.875rem;">Tổng điểm quy đổi</div>
+                    <div class="form-hint" id="gradingSyncPreview">Tự động cập nhật vào bảng scores &amp; notifications</div>
+                  </div>
+                  <div class="tc-rubric-score" id="rubricTotalScore">85 / 100</div>
                 </div>
-                <div class="tc-rubric-score" id="rubricTotalScore">85 / 100</div>
+                <div class="tc-progress-bar"><div class="tc-progress-fill" id="rubricFillBar" style="width:85%;"></div></div>
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="gradingDecision">Quyết định duyệt bài <span class="form-required">*</span></label>
                 <select class="form-control" id="gradingDecision" required>
-                  <option value="completed">Duyệt đạt (Hoàn thành)</option>
-                  <option value="rejected">Từ chối (Bắt buộc nhập nhận xét)</option>
+                  <option value="completed">Duyệt &amp; Chấm điểm (Hoàn thành)</option>
+                  <option value="rejected">Từ chối bài nộp (Bắt buộc nhập nhận xét)</option>
                 </select>
               </div>
 
@@ -123,7 +164,7 @@
                 <span class="form-error" id="errGradingFeedback" aria-live="polite"></span>
               </div>
 
-              <button type="submit" class="btn btn-primary" style="width:100%;">Lưu điểm &amp; Đồng bộ BXH</button>
+              <button type="submit" class="btn btn-primary" id="btnSubmitGrading" style="width:100%;">Duyệt &amp; Đồng bộ BXH</button>
             </form>
           </div>
         </div>

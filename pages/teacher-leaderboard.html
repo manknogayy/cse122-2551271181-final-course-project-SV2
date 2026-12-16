@@ -43,9 +43,10 @@
             <button type="button" class="tc-filter-tab is-active" data-chart="bar">Biểu đồ cột</button>
             <button type="button" class="tc-filter-tab" data-chart="hbar">Thanh ngang</button>
             <button type="button" class="tc-filter-tab" data-chart="line">Biểu đồ tiến bộ</button>
+            <button type="button" class="tc-filter-tab" data-chart="stem">Theo S–T–E–M</button>
           </div>
         </div>
-        <div class="lb-legend">
+        <div class="lb-legend" id="lbLegendBar">
           <span><i class="lb-legend-dot" style="background:var(--primary);"></i>Điểm tổng</span>
           <span><i class="lb-legend-dot" style="background:var(--stem-s);"></i>Điểm dự án</span>
         </div>
@@ -54,19 +55,43 @@
       <div id="lbStateHost" class="is-hidden"></div>
 
       <div id="lbContentHost">
+        <section class="tc-kpi-strip" aria-label="Thống kê nhanh bảng xếp hạng">
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Học sinh xếp hạng</div>
+            <div class="tc-kpi-value" id="lbStatCount">00</div>
+            <div class="tc-kpi-meta">Theo bộ lọc hiện tại</div>
+          </article>
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Điểm trung bình</div>
+            <div class="tc-kpi-value" id="lbStatAvg">0.0</div>
+            <div class="tc-kpi-meta is-up">Tổng hợp dự án &amp; thử thách</div>
+          </article>
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Điểm dẫn đầu</div>
+            <div class="tc-kpi-value" id="lbStatTop">0</div>
+            <div class="tc-kpi-meta">Mốc cao nhất lớp</div>
+          </article>
+          <article class="tc-kpi-item">
+            <div class="tc-kpi-label">Dự án hoàn thành</div>
+            <div class="tc-kpi-value" id="lbStatProjects">00</div>
+            <div class="tc-kpi-meta">Tổng lượt hoàn tất</div>
+          </article>
+        </section>
+
         <section class="lb-podium-grid" id="leaderboardPodium" aria-label="Top 3 dẫn đầu"></section>
 
         <section class="card lb-canvas-card" aria-labelledby="canvasChartHeading">
           <div class="card-header">
             <div>
               <h2 class="card-title" id="canvasChartHeading">Biểu đồ thành tích lớp học (HTML5 Canvas)</h2>
-              <div class="form-hint">Tự động sắc nét trên Retina (devicePixelRatio) &amp; đổi màu theo Dark Mode</div>
+              <div class="form-hint" id="canvasChartSub">Rê chuột lên cột/điểm để xem chi tiết · Retina &amp; Dark Mode</div>
             </div>
             <span class="mono form-hint">Canvas 2D thuần</span>
           </div>
           <div class="card-body">
             <div class="lb-canvas-wrap">
               <canvas id="leaderboardCanvas" width="900" height="320" role="img" aria-label="Biểu đồ xếp hạng lớp STEM"></canvas>
+              <div class="lb-canvas-tooltip is-hidden" id="lbCanvasTooltip" role="status" aria-live="polite"></div>
             </div>
           </div>
         </section>
@@ -74,7 +99,15 @@
         <section class="card" aria-label="Bảng xếp hạng chi tiết">
           <div class="card-header">
             <h2 class="card-title">Bảng điểm chi tiết theo học sinh</h2>
-            <input class="form-control" type="search" id="lbSearch" placeholder="Tìm tên học sinh..." style="max-width:240px;">
+            <div class="tc-toolbar-group">
+              <select class="form-control" id="lbSortBy" aria-label="Sắp xếp bảng điểm" style="width:auto;">
+                <option value="score">Tổng điểm cao nhất</option>
+                <option value="projectScore">Điểm dự án cao nhất</option>
+                <option value="challengeScore">Điểm thử thách cao nhất</option>
+                <option value="completedProjects">Số dự án hoàn thành</option>
+              </select>
+              <input class="form-control" type="search" id="lbSearch" placeholder="Tìm học sinh hoặc huy hiệu..." style="max-width:240px;">
+            </div>
           </div>
           <div class="table-wrap">
             <table class="data-table tc-grading-table">

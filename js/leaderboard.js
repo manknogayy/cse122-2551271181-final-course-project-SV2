@@ -8,7 +8,9 @@ function getThemePalette() {
     textMuted: s.getPropertyValue('--text-muted').trim() || '#5C6066',
     primary: s.getPropertyValue('--primary').trim() || '#1D5BFF',
     stemS: s.getPropertyValue('--stem-s').trim() || '#10B981',
-    stemE: s.getPropertyValue('--stem-e').trim() || '#F97316'
+    stemT: s.getPropertyValue('--stem-t').trim() || '#0EA5E9',
+    stemE: s.getPropertyValue('--stem-e').trim() || '#F97316',
+    stemM: s.getPropertyValue('--stem-m').trim() || '#8B5CF6'
   };
 }
 
@@ -33,6 +35,39 @@ export function rankScores(scoreList) {
 export function getStudentRank(scoreList, studentId) {
   const index = rankScores(scoreList).findIndex((item) => item.studentId === studentId);
   return index < 0 ? null : index + 1;
+}
+
+/* Tổng hợp chỉ số lớp học dùng chung cho Dashboard & Leaderboard */
+export function computeClassSummary(scoreList = []) {
+  const count = scoreList.length;
+  if (!count) return { count: 0, avgScore: '0.0', topScore: 0, totalProjects: 0 };
+  const total = scoreList.reduce((sum, s) => sum + (Number(s.score) || 0), 0);
+  const topScore = Math.max(...scoreList.map((s) => Number(s.score) || 0));
+  const totalProjects = scoreList.reduce((sum, s) => sum + (Number(s.completedProjects) || 0), 0);
+  return {
+    count,
+    avgScore: (total / count).toFixed(1),
+    topScore,
+    totalProjects
+  };
+}
+
+/* Tổng hợp điểm theo 4 phân môn S–T–E–M cho biểu đồ Canvas */
+export function computeSubjectBreakdown(scoreList = []) {
+  const defs = [
+    { subjectId: 'sub_s', code: 'S', name: 'Khoa học', colorKey: 'stemS' },
+    { subjectId: 'sub_t', code: 'T', name: 'Công nghệ', colorKey: 'stemT' },
+    { subjectId: 'sub_e', code: 'E', name: 'Kỹ thuật', colorKey: 'stemE' },
+    { subjectId: 'sub_m', code: 'M', name: 'Toán học', colorKey: 'stemM' }
+  ];
+  return defs.map((def) => {
+    const items = scoreList.filter((s) => s.subjectId === def.subjectId);
+    const totalScore = items.reduce((sum, s) => sum + (Number(s.score) || 0), 0);
+    const projectScore = items.reduce((sum, s) => sum + (Number(s.projectScore) || 0), 0);
+    const challengeScore = items.reduce((sum, s) => sum + (Number(s.challengeScore) || 0), 0);
+    const avgScore = items.length ? Math.round(totalScore / items.length) : 0;
+    return { ...def, count: items.length, totalScore, avgScore, projectScore, challengeScore };
+  });
 }
 
 /* Vẽ vòng tròn tiến độ học tập dùng chung cho student-dashboard.html (SV1) */
@@ -70,7 +105,7 @@ export function drawProgressRing(canvas, percent, label = 'Tiến độ') {
   ctx.fillText(label, c, c + 24);
 }
 
-/* Vẽ biểu đồ cột, thanh ngang hoặc đường tiến bộ xếp hạng lớp bằng Canvas 2D thuần (SV2) */
+/* Vẽ biểu đồ cột, thanh ngang, đường tiến bộ hoặc phân môn S-T-E-M bằng Canvas 2D thuần (SV2) */
 export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
   if (!canvas) return;
   const p = getThemePalette();
@@ -79,6 +114,8 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
   const isCompact = width < 520;
   const height = mode === 'hbar' ? Math.max(240, 56 + scoreList.length * 48) : 320;
   const ctx = setupRetinaCanvas(canvas, width, height);
+  const hitRegions = [];
+  canvas.__hitRegions = hitRegions;
 
   ctx.fillStyle = p.bg;
   ctx.fillRect(0, 0, width, height);
@@ -88,6 +125,70 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
     ctx.font = '500 14px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Chưa có dữ liệu điểm số để vẽ biểu đồ', width / 2, height / 2);
+    return;
+  }
+
+  if (mode === 'stem') {
+    const breakdown = computeSubjectBreakdown(scoreList);
+    const pad = { top: 36, right: isCompact ? 14 : 24, bottom: 56, left: isCompact ? 38 : 52 };
+    const plotW = width - pad.left - pad.right;
+    const plotH = height - pad.top - pad.bottom;
+    const maxAxis = Math.max(300, ...breakdown.map((b) => Math.max(b.totalScore, b.avgScore)));
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1;
+    ctx.font = '500 11px JetBrains Mono, monospace';
+    ctx.fillStyle = p.textMuted;
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i += 1) {
+      const val = Math.round((maxAxis / 5) * i);
+      const y = pad.top + plotH - (plotH * i) / 5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + plotW, y);
+      ctx.stroke();
+      ctx.fillText(String(val), pad.left - 8, y + 4);
+    }
+
+    const slotW = plotW / breakdown.length;
+    const barW = Math.max(14, Math.min(54, slotW * 0.56) / 2 - 3);
+    breakdown.forEach((b, idx) => {
+      const cx = pad.left + idx * slotW + slotW / 2;
+      const totalH = (b.totalScore / maxAxis) * plotH;
+      const avgH = (b.avgScore / maxAxis) * plotH;
+      const color = p[b.colorKey];
+
+      ctx.fillStyle = color;
+      ctx.fillRect(cx - barW - 2, pad.top + plotH - totalH, barW, totalH);
+      ctx.fillStyle = p.primary;
+      ctx.fillRect(cx + 2, pad.top + plotH - avgH, barW, avgH);
+
+      ctx.fillStyle = p.textMain;
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${b.totalScore}`, cx - barW / 2 - 2, pad.top + plotH - totalH - 6);
+      if (b.avgScore > 0) {
+        ctx.fillStyle = p.textMuted;
+        ctx.fillText(`TB ${b.avgScore}`, cx + barW / 2 + 2, pad.top + plotH - avgH - 6);
+      }
+
+      ctx.fillStyle = p.textMain;
+      ctx.font = isCompact ? '600 11px Inter, sans-serif' : '600 12px Inter, sans-serif';
+      ctx.fillText(isCompact ? b.code : `${b.code} · ${b.name}`, cx, pad.top + plotH + 20);
+      ctx.fillStyle = p.textMuted;
+      ctx.font = '500 10px JetBrains Mono, monospace';
+      ctx.fillText(`${b.count} HS`, cx, pad.top + plotH + 36);
+
+      hitRegions.push({
+        type: 'rect',
+        x: cx - slotW / 2 + 6,
+        y: pad.top,
+        w: slotW - 12,
+        h: plotH + 24,
+        title: `${b.code} · ${b.name}`,
+        detail: `${b.count} học sinh · Tổng ${b.totalScore} đ · TB ${b.avgScore} đ`
+      });
+    });
     return;
   }
 
@@ -129,6 +230,16 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
       ctx.font = '600 11px JetBrains Mono, monospace';
       ctx.textAlign = 'right';
       ctx.fillText(`${totalVal} đ`, width - 12, y + 14);
+
+      hitRegions.push({
+        type: 'rect',
+        x: 8,
+        y,
+        w: width - 16,
+        h: rowH - 6,
+        title: `#${idx + 1} ${item.studentName} (${item.classId})`,
+        detail: `Tổng ${totalVal} đ · Dự án ${item.projectScore || 0} đ · Thử thách ${item.challengeScore || 0} đ`
+      });
     });
     return;
   }
@@ -155,10 +266,9 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
 
   if (mode === 'line') {
     const weeks = isCompact ? ['T1', 'T2', 'T3', 'T4', 'T5'] : ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5'];
-    const colors = [p.primary, p.stemS, p.stemE, '#8B5CF6', '#0EA5E9'];
+    const colors = [p.primary, p.stemS, p.stemE, p.stemM, p.stemT];
     const xStep = plotW / (weeks.length - 1);
 
-    // Chú thích tên học sinh theo màu đường ở phía trên biểu đồ
     let legendX = pad.left;
     let legendY = 18;
     ctx.font = '600 11px Inter, sans-serif';
@@ -212,6 +322,15 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
         ctx.stroke();
+
+        hitRegions.push({
+          type: 'circle',
+          x,
+          y,
+          r: 12,
+          title: `${item.studentName} · ${weeks[idx]}`,
+          detail: `Điểm tích lũy: ${pt} đ (${item.classId})`
+        });
       });
     });
     return;
@@ -245,5 +364,71 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
     ctx.fillStyle = p.textMuted;
     ctx.font = '500 10px JetBrains Mono, monospace';
     ctx.fillText(isCompact ? `#${idx + 1}` : `#${String(idx + 1).padStart(2, '0')} · ${item.classId}`, cx, pad.top + plotH + 36);
+
+    hitRegions.push({
+      type: 'rect',
+      x: cx - slotW / 2 + 4,
+      y: pad.top,
+      w: slotW - 8,
+      h: plotH + 20,
+      title: `#${idx + 1} ${item.studentName} (${item.classId})`,
+      detail: `Tổng ${totalVal} đ · Dự án ${item.projectScore || 0} đ · Thử thách ${item.challengeScore || 0} đ`
+    });
+  });
+}
+
+/* Gắn tooltip tương tác khi rê chuột lên các cột / điểm dữ liệu Canvas */
+export function bindLeaderboardTooltip(canvas, tooltipEl) {
+  if (!canvas || !tooltipEl || canvas.dataset.tooltipBound === '1') return;
+  canvas.dataset.tooltipBound = '1';
+
+  canvas.addEventListener('mousemove', (e) => {
+    const regions = canvas.__hitRegions || [];
+    if (!regions.length) {
+      tooltipEl.classList.add('is-hidden');
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    let hit = null;
+    for (let i = regions.length - 1; i >= 0; i -= 1) {
+      const reg = regions[i];
+      if (reg.type === 'circle') {
+        const dx = x - reg.x;
+        const dy = y - reg.y;
+        if (dx * dx + dy * dy <= reg.r * reg.r) { hit = reg; break; }
+      } else if (x >= reg.x && x <= reg.x + reg.w && y >= reg.y && y <= reg.y + reg.h) {
+        hit = reg;
+        break;
+      }
+    }
+
+    if (!hit) {
+      tooltipEl.classList.add('is-hidden');
+      canvas.style.cursor = 'default';
+      return;
+    }
+
+    canvas.style.cursor = 'pointer';
+    tooltipEl.replaceChildren();
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = hit.title;
+    const detailEl = document.createElement('div');
+    detailEl.textContent = hit.detail;
+    tooltipEl.append(titleEl, detailEl);
+    tooltipEl.classList.remove('is-hidden');
+
+    const wrapRect = canvas.parentElement.getBoundingClientRect();
+    const left = Math.min(Math.max(8, e.clientX - wrapRect.left + 12), Math.max(8, wrapRect.width - 230));
+    const top = Math.max(8, e.clientY - wrapRect.top - 56);
+    tooltipEl.style.left = `${left}px`;
+    tooltipEl.style.top = `${top}px`;
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    tooltipEl.classList.add('is-hidden');
+    canvas.style.cursor = 'default';
   });
 }
