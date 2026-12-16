@@ -38,8 +38,8 @@
         <p class="page-subtitle" style="margin-bottom:24px;">Điền đầy đủ thông tin để lưu tài khoản vào hệ thống.</p>
 
         <form id="registerForm" novalidate>
-          <div class="form-group">
-            <span class="form-label">Vai trò đăng ký <span class="form-required">*</span></span>
+          <fieldset class="tc-role-fieldset">
+            <legend class="form-label">Vai trò đăng ký <span class="form-required">*</span></legend>
             <div class="tc-role-selector">
               <div class="tc-role-option">
                 <input type="radio" id="roleStudent" name="role" value="student" checked>
@@ -56,18 +56,18 @@
                 </label>
               </div>
             </div>
-          </div>
+          </fieldset>
 
           <div class="form-group">
             <label class="form-label" for="regFullName">Họ và tên <span class="form-required">*</span></label>
-            <input class="form-control" type="text" id="regFullName" placeholder="VD: Nguyễn Văn An" required>
+            <input class="form-control" type="text" id="regFullName" autocomplete="name" placeholder="VD: Nguyễn Văn An" required>
             <span class="form-error" id="errFullName" aria-live="polite"></span>
           </div>
 
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label" for="regUsername">Tên đăng nhập <span class="form-required">*</span></label>
-              <input class="form-control" type="text" id="regUsername" placeholder="student06" required>
+              <input class="form-control" type="text" id="regUsername" autocomplete="username" placeholder="student06" required>
               <span class="form-error" id="errUsername" aria-live="polite"></span>
             </div>
             <div class="form-group">
@@ -86,19 +86,19 @@
 
           <div class="form-group">
             <label class="form-label" for="regEmail">Địa chỉ Email <span class="form-required">*</span></label>
-            <input class="form-control" type="email" id="regEmail" placeholder="an.nguyen@stemquest.edu.vn" required>
+            <input class="form-control" type="email" id="regEmail" autocomplete="email" placeholder="an.nguyen@stemquest.edu.vn" required>
             <span class="form-error" id="errEmail" aria-live="polite"></span>
           </div>
 
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label" for="regPassword">Mật khẩu <span class="form-required">*</span></label>
-              <input class="form-control" type="password" id="regPassword" placeholder="Tối thiểu 6 ký tự" minlength="6" required>
+              <input class="form-control" type="password" id="regPassword" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" minlength="6" required>
               <span class="form-error" id="errPassword" aria-live="polite"></span>
             </div>
             <div class="form-group">
               <label class="form-label" for="regConfirmPassword">Xác nhận mật khẩu <span class="form-required">*</span></label>
-              <input class="form-control" type="password" id="regConfirmPassword" placeholder="Nhập lại mật khẩu" minlength="6" required>
+              <input class="form-control" type="password" id="regConfirmPassword" autocomplete="new-password" placeholder="Nhập lại mật khẩu" minlength="6" required>
               <span class="form-error" id="errConfirmPassword" aria-live="polite"></span>
             </div>
           </div>

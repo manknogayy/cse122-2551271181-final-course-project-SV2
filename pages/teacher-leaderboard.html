@@ -66,7 +66,7 @@
           </div>
           <div class="card-body">
             <div class="lb-canvas-wrap">
-              <canvas id="leaderboardCanvas" width="900" height="320" aria-label="Biểu đồ xếp hạng lớp STEM"></canvas>
+              <canvas id="leaderboardCanvas" width="900" height="320" role="img" aria-label="Biểu đồ xếp hạng lớp STEM"></canvas>
             </div>
           </div>
         </section>
@@ -78,16 +78,17 @@
           </div>
           <div class="table-wrap">
             <table class="data-table tc-grading-table">
+              <caption class="sr-only">Bảng điểm chi tiết theo học sinh</caption>
               <thead>
                 <tr>
-                  <th>Hạng</th>
-                  <th>Học sinh</th>
-                  <th>Lớp</th>
-                  <th>Dự án xong</th>
-                  <th>Điểm dự án</th>
-                  <th>Điểm thử thách</th>
-                  <th>Tổng điểm</th>
-                  <th>Huy hiệu</th>
+                  <th scope="col">Hạng</th>
+                  <th scope="col">Học sinh</th>
+                  <th scope="col">Lớp</th>
+                  <th scope="col">Dự án xong</th>
+                  <th scope="col">Điểm dự án</th>
+                  <th scope="col">Điểm thử thách</th>
+                  <th scope="col">Tổng điểm</th>
+                  <th scope="col">Huy hiệu</th>
                 </tr>
               </thead>
               <tbody id="leaderboardTableBody"></tbody>

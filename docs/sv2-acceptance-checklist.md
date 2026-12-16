@@ -4,9 +4,9 @@
 
 | Bước | Hạng mục | Trạng thái | Ghi chú & Bằng chứng kiểm chứng |
 | :---: | :--- | :---: | :--- |
-| 1 | Bản mô phỏng (Figma/Canva) | Đang cập nhật | Đã tạo khung wireframe SVG cho 8 màn hình tại `design/mockups/sv2/`. Cần gắn link Figma/Canva thật vào `design/figma-link.txt`. |
-| 2 | HTML5 ngữ nghĩa | Hoàn thành | Đủ 8 file HTML chuẩn ngữ nghĩa (`<header>`, `<main>`, `<aside>`, `<table>`, `<fieldset>`, `<canvas>`). |
-| 3 | CSS đồng bộ | Hoàn thành | Dùng Design System từ `css/style.css`; CSS riêng SV2 dùng tiền tố `.tc-*`, `.lb-*` trong `css/pages/teacher.css`. |
+| 1 | Bản mô phỏng (Figma/Canva) | Hoàn tất khung SVG | Đã cập nhật đồng bộ 8 wireframe SVG chi tiết khớp 1-1 với giao diện thật tại `design/mockups/sv2/` (gắn thêm link Figma/Canva vào `design/figma-link.txt` nếu nhóm dùng công cụ ngoài). |
+| 2 | HTML5 ngữ nghĩa | Hoàn thành | Đủ 8 file HTML chuẩn ngữ nghĩa (`<header>`, `<main>`, `<aside>`, `<table>` có `<caption>` + `scope="col"`, `<fieldset>`/`<legend>`, `<label for>`, `<canvas role="img">`, `autocomplete`, `aria-*`). |
+| 3 | CSS đồng bộ | Hoàn thành | Dùng Design System từ `css/style.css`; CSS riêng SV2 dùng tiền tố `.tc-*`, `.lb-*` trong `css/pages/teacher.css`, đảm bảo tương phản Dark Mode cho STEM badges, filter tab active, podium rank badge và toast. |
 | 4 | JavaScript trọng tâm | Hoàn thành | Đầy đủ CRUD dự án & nhiệm vụ S-T-E-M kèm bật/tắt trạng thái nhiệm vụ và lọc theo phân môn (`teacher-projects.js`), quản lý thử thách & bật/tắt `isActive` (`teacher-challenges.js`), quản lý thông báo (tạo mới, chuyển đã đọc/chưa đọc, lưu trữ mềm & tự đồng bộ từ CRUD/xóa mềm tại `notifications.js`), chấm điểm Rubric đồng bộ `submissions → scores → notifications` (`teacher-grading.js`), biểu đồ Canvas cột/thanh ngang/tiến bộ (`leaderboard.js`). |
 | 5 | Tích hợp dữ liệu & Trạng thái | Hoàn thành | Đồng bộ `db.json` & `seed-data.js`; bao phủ `Loading`, `Empty`, `Error`, `pending`, `completed`, `rejected`, `disabled`, `archived`. |
 | 6 | Responsive | Hoàn thành | Kiểm thử trên `1440px`, `768px`, `390px`: sidebar drawer mobile, bảng chấm điểm/BXH tự chuyển thẻ, Canvas co giãn không overlap chữ. |

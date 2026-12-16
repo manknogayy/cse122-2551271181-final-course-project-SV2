@@ -67,6 +67,9 @@
 
   .tc-notify-item { grid-template-columns: 10px 1fr; }
   .tc-notify-time { grid-column: 2; }
+  .tc-auth-form-panel { padding: 24px 16px; }
+  .tc-auth-card { padding: 24px 18px; }
+  .modal-overlay { padding: 12px; }
   .tc-demo-bar { width: 220px; right: 10px; bottom: 10px; }
 
   .tc-landing-hero { grid-template-columns: 1fr; gap: 44px; min-height: auto; padding: 68px 24px 82px; }

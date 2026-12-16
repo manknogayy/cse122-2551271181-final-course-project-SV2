@@ -48,9 +48,13 @@
   --border-strong: #3E4249;
   --text-main: #F3F2EE;
   --text-muted: #9CA3AF;
-  --primary: #4C7EFF;
-  --primary-hover: #3B6DF0;
+  --primary: #3B6DF0;
+  --primary-hover: #2E5CE0;
   --primary-soft: #172546;
+  --stem-s-bg: rgba(16, 185, 129, 0.14);
+  --stem-t-bg: rgba(14, 165, 233, 0.14);
+  --stem-e-bg: rgba(249, 115, 22, 0.14);
+  --stem-m-bg: rgba(139, 92, 246, 0.16);
   --status-success-bg: #122E1E;
   --status-success: #4ADE80;
   --status-pending-bg: #33250B;
@@ -68,6 +72,7 @@ a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .is-hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .mono { font-family: var(--font-mono); }
 
 .app-shell {
@@ -96,6 +101,7 @@ a:hover { text-decoration: underline; }
 .app-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .app-user-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-body); font-size: 0.8125rem; font-weight: 500; }
 .app-avatar { width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--text-main); color: var(--text-inverse); display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; }
+[data-theme="dark"] .app-avatar { background: var(--primary); color: #FFFFFF; }
 
 .app-sidebar {
   grid-area: sidebar;

@@ -115,8 +115,9 @@ document.getElementById('notifySearch')?.addEventListener('input', (e) => {
 });
 
 toggleFormBtn?.addEventListener('click', () => {
-  composerCard?.classList.toggle('is-hidden');
-  if (!composerCard?.classList.contains('is-hidden')) {
+  const isHidden = composerCard?.classList.toggle('is-hidden');
+  toggleFormBtn.setAttribute('aria-expanded', String(!isHidden));
+  if (!isHidden) {
     document.getElementById('notifyTitle')?.focus();
   }
 });
@@ -126,6 +127,7 @@ document.getElementById('btnCancelNotifyForm')?.addEventListener('click', () => 
   setErr('errNotifyTitle', '');
   setErr('errNotifyMessage', '');
   composerCard?.classList.add('is-hidden');
+  toggleFormBtn?.setAttribute('aria-expanded', 'false');
 });
 
 composerForm?.addEventListener('submit', async (e) => {
@@ -161,6 +163,7 @@ composerForm?.addEventListener('submit', async (e) => {
     notificationsCache.unshift(created);
     composerForm.reset();
     composerCard?.classList.add('is-hidden');
+    toggleFormBtn?.setAttribute('aria-expanded', 'false');
     renderNotifications();
     refreshNavBadges();
     showToast('Đã tạo và phát thông báo mới.', 'success');
