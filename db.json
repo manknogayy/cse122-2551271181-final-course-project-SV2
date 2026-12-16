@@ -109,6 +109,19 @@
       "name": "Toán học",
       "color": "#8B5CF6",
       "description": "Mô hình hóa số liệu, hình học không gian, hàm số và tối ưu thông số.",
+      "questions": [
+        {
+          "prompt": "Lớp giấy bạc bên trong hộp giữ ấm giúp hạn chế hình thức truyền nhiệt nào là chủ yếu?",
+          "options": ["Bức xạ nhiệt", "Đối lưu cưỡng bức", "Dẫn nhiệt qua kim loại", "Bay hơi"],
+          "answerIndex": 0
+        },
+        {
+          "prompt": "Khe hở ở nắp hộp giữ ấm gây thất thoát nhiệt chủ yếu qua cơ chế nào?",
+          "options": ["Khúc xạ ánh sáng", "Đối lưu không khí nóng", "Từ hóa", "Nhiễu xạ"],
+          "answerIndex": 1
+        }
+      ],
+      "isActive": true,
       "status": "active"
     }
   ],
@@ -319,6 +332,56 @@
       "assignedTo": "usr_07",
       "status": "pending",
       "dueDate": "2027-01-04"
+    },
+    {
+      "id": "tsk_08",
+      "projectId": "prj_03",
+      "subjectId": "sub_s",
+      "phase": 1,
+      "title": "Đo ngưỡng độ ẩm tối ưu của ba loại đất trồng",
+      "assignedTo": "usr_03",
+      "status": "completed",
+      "dueDate": "2026-12-26"
+    },
+    {
+      "id": "tsk_09",
+      "projectId": "prj_03",
+      "subjectId": "sub_t",
+      "phase": 2,
+      "title": "Lắp cảm biến độ ẩm đất và lập trình rơ-le bơm mini",
+      "assignedTo": "usr_04",
+      "status": "in_progress",
+      "dueDate": "2027-01-03"
+    },
+    {
+      "id": "tsk_10",
+      "projectId": "prj_03",
+      "subjectId": "sub_m",
+      "phase": 3,
+      "title": "Thống kê lượng nước tiết kiệm trong 7 ngày thử nghiệm",
+      "assignedTo": "usr_05",
+      "status": "pending",
+      "dueDate": "2027-01-11"
+    },
+    {
+      "id": "tsk_11",
+      "projectId": "prj_05",
+      "subjectId": "sub_s",
+      "phase": 1,
+      "title": "Ghi nhận chênh lệch nhiệt độ trong và ngoài nhà kính",
+      "assignedTo": "usr_06",
+      "status": "completed",
+      "dueDate": "2026-12-10"
+    },
+    {
+      "id": "tsk_12",
+      "projectId": "prj_05",
+      "subjectId": "sub_e",
+      "phase": 2,
+      "title": "Lắp cơ cấu servo đóng mở cửa thông gió ở 32°C",
+      "assignedTo": "usr_07",
+      "status": "completed",
+      "dueDate": "2026-12-15"
     }
   ],
   "challenges": [
@@ -350,6 +413,19 @@
           "hint": "Kiểm tra lại độ trong, mùi và độ pH gần trung tính 6.5–7.5."
         }
       ],
+      "questions": [
+        {
+          "prompt": "Nước nhiễm phèn thường có đặc điểm pH nào sau đây?",
+          "options": ["pH < 5.5 (tính axit)", "pH = 7.0 (trung tính)", "pH > 9.0 (kiềm mạnh)", "Không ảnh hưởng đến độ pH"],
+          "answerIndex": 0
+        },
+        {
+          "prompt": "Vật liệu nào trong cột lọc mini giúp khử mùi và hấp phụ tạp chất hữu cơ tốt nhất?",
+          "options": ["Sỏi thô", "Than hoạt tính", "Cát hạt lớn", "Đá cuội"],
+          "answerIndex": 1
+        }
+      ],
+      "isActive": true,
       "status": "active"
     },
     {
@@ -380,6 +456,19 @@
           "hint": "So sánh số giờ bật đèn thực tế với chế độ bật cố định 12h/ngày."
         }
       ],
+      "questions": [
+        {
+          "prompt": "Khi cường độ ánh sáng tăng mạnh, điện trở của quang trở LDR thay đổi như thế nào?",
+          "options": ["Tăng tuyến tính", "Giảm xuống", "Không thay đổi", "Bằng 0 tuyệt đối"],
+          "answerIndex": 1
+        },
+        {
+          "prompt": "Vì sao cần đặt hai ngưỡng bật/tắt (hysteresis) trong mạch đèn tự động?",
+          "options": ["Giảm giá thành cảm biến", "Tránh đèn nhấp nháy liên tục khi ánh sáng dao động", "Tăng công suất bóng đèn", "Để cảm biến hoạt động khi mất điện"],
+          "answerIndex": 1
+        }
+      ],
+      "isActive": true,
       "status": "active"
     },
     {
@@ -410,6 +499,19 @@
           "hint": "Liên hệ tới kết cấu giàn không gian của tháp truyền hình và cầu thép."
         }
       ],
+      "questions": [
+        {
+          "prompt": "Hình dạng cột giấy nào phân tán ứng suất nén đều nhất theo chu vi?",
+          "options": ["Cột chữ L", "Cột tiết diện dẹt", "Ống trụ tròn", "Thanh tam giác mở"],
+          "answerIndex": 2
+        },
+        {
+          "prompt": "Thanh giằng chéo dạng tam giác trên tháp giúp cải thiện yếu tố nào?",
+          "options": ["Chống oằn ngang và tăng độ cứng kết cấu", "Tăng khối lượng tháp lên gấp đôi", "Làm giảm chiều cao tháp", "Thay thế hoàn toàn chân đế"],
+          "answerIndex": 0
+        }
+      ],
+      "isActive": true,
       "status": "active"
     },
     {
@@ -440,6 +542,19 @@
           "hint": "Khi có sức cản không khí, góc tối ưu thường nhỏ hơn 45 độ (khoảng 38–42 độ)."
         }
       ],
+      "questions": [
+        {
+          "prompt": "Trong điều kiện lý tưởng không có lực cản không khí, góc phóng nào cho tầm xa lớn nhất?",
+          "options": ["15 độ", "30 độ", "45 độ", "75 độ"],
+          "answerIndex": 2
+        },
+        {
+          "prompt": "Quỹ đạo bay của tên lửa nước trong mặt phẳng thẳng đứng được mô hình hóa gần đúng bằng đường nào?",
+          "options": ["Đường thẳng", "Parabol (hàm bậc 2)", "Đường tròn khép kín", "Đường sin tuần hoàn"],
+          "answerIndex": 1
+        }
+      ],
+      "isActive": false,
       "status": "disabled"
     },
     {
@@ -470,6 +585,19 @@
           "hint": "Tính phần trăm độ chênh nhiệt độ giảm được so với hộp thường."
         }
       ],
+      "questions": [
+        {
+          "prompt": "Lớp giấy bạc bên trong hộp giữ ấm giúp hạn chế hình thức truyền nhiệt nào là chủ yếu?",
+          "options": ["Bức xạ nhiệt", "Đối lưu cưỡng bức", "Dẫn nhiệt qua kim loại", "Bay hơi"],
+          "answerIndex": 0
+        },
+        {
+          "prompt": "Khe hở ở nắp hộp giữ ấm gây thất thoát nhiệt chủ yếu qua cơ chế nào?",
+          "options": ["Khúc xạ ánh sáng", "Đối lưu không khí nóng", "Từ hóa", "Nhiễu xạ"],
+          "answerIndex": 1
+        }
+      ],
+      "isActive": true,
       "status": "active"
     }
   ],

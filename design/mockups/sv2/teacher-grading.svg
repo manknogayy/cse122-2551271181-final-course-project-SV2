@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <rect width="1200" height="760" fill="#F9F8F4"/>
+  <rect x="0" y="0" width="248" height="760" fill="#FFFFFF" stroke="#E5E3DC"/>
+  <rect x="248" y="0" width="952" height="60" fill="#FFFFFF" stroke="#E5E3DC"/>
+  <text x="284" y="110" fill="#1D5BFF" font-family="monospace" font-size="12">WIREFRAME · SV2 · GRADING &amp; RUBRIC MODAL</text>
+  <text x="284" y="144" fill="#18191B" font-family="sans-serif" font-size="24" font-weight="700">Chấm điểm &amp; Nhận xét bài nộp</text>
+  <rect x="284" y="174" width="880" height="58" rx="4" fill="#FFFFFF" stroke="#E5E3DC"/>
+  <rect x="284" y="250" width="880" height="450" rx="4" fill="#FFFFFF" stroke="#E5E3DC"/>
+  <rect x="360" y="140" width="480" height="480" rx="4" fill="#FFFFFF" stroke="#18191B" stroke-width="2"/>
+  <text x="384" y="180" fill="#18191B" font-family="sans-serif" font-size="16" font-weight="700">Phiếu chấm điểm Rubric (0–100)</text>
+  <rect x="384" y="206" width="432" height="72" rx="2" fill="#F9F8F4" stroke="#E5E3DC"/>
+  <rect x="384" y="294" width="432" height="148" rx="2" fill="none" stroke="#E5E3DC"/>
+  <rect x="384" y="458" width="432" height="48" rx="2" fill="#EEF3FF" stroke="#1D5BFF"/>
+  <rect x="384" y="544" width="432" height="42" rx="2" fill="#1D5BFF"/>
+</svg>

@@ -1,0 +1,6 @@
+# Link bản thiết kế Figma / Canva của nhóm StemQuest
+# Dán đường dẫn chia sẻ công khai (View/Edit) của bạn vào dòng bên dưới trước khi nộp đồ án:
+
+SV1 (Học sinh & Auth lõi): <DAN_LINK_FIGMA_HOAC_CANVA_SV1_TAI_DAY>
+SV2 (Giáo viên, Thông báo & BXH): <DAN_LINK_FIGMA_HOAC_CANVA_SV2_TAI_DAY>
+SV3 (Admin, Khách & Lõi): <DAN_LINK_FIGMA_HOAC_CANVA_SV3_TAI_DAY>

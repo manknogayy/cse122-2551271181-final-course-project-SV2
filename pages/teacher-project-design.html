@@ -61,6 +61,16 @@
                     <span class="form-error" id="errProjectDeadline" aria-live="polite"></span>
                   </div>
                 </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <span class="form-label">Phân môn tích hợp S–T–E–M <span class="form-required">*</span></span>
+                  <div class="tc-subject-checks" id="projectSubjectsGroup">
+                    <label class="tc-subject-check"><input type="checkbox" name="projectSubject[]" value="sub_s" checked><span class="badge badge-stem-s">S · Khoa học</span></label>
+                    <label class="tc-subject-check"><input type="checkbox" name="projectSubject[]" value="sub_t"><span class="badge badge-stem-t">T · Công nghệ</span></label>
+                    <label class="tc-subject-check"><input type="checkbox" name="projectSubject[]" value="sub_e"><span class="badge badge-stem-e">E · Kỹ thuật</span></label>
+                    <label class="tc-subject-check"><input type="checkbox" name="projectSubject[]" value="sub_m" checked><span class="badge badge-stem-m">M · Toán học</span></label>
+                  </div>
+                  <span class="form-error" id="errProjectSubjects" aria-live="polite"></span>
+                </div>
               </fieldset>
 
               <fieldset class="form-fieldset">
@@ -83,6 +93,7 @@
             <div class="tc-filter-tabs">
               <button type="button" class="tc-filter-tab is-active" data-status="all">Tất cả</button>
               <button type="button" class="tc-filter-tab" data-status="active">Đang mở</button>
+              <button type="button" class="tc-filter-tab" data-status="completed">Hoàn thành</button>
               <button type="button" class="tc-filter-tab" data-status="archived">Lưu trữ</button>
             </div>
             <input class="form-control" type="search" id="projectSearch" placeholder="Tìm tên dự án..." style="max-width:210px;">

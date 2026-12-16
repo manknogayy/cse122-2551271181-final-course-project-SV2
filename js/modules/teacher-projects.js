@@ -16,9 +16,27 @@ function setErr(id, msg) {
   if (el) el.textContent = msg;
 }
 
+function getLocalTodayIso() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function getSelectedSubjects() {
+  return [...document.querySelectorAll('#projectSubjectsGroup input[name="projectSubject[]"]:checked')]
+    .map((el) => el.value);
+}
+
+function setSelectedSubjects(subjectIds = []) {
+  const set = new Set(subjectIds);
+  document.querySelectorAll('#projectSubjectsGroup input[name="projectSubject[]"]').forEach((el) => {
+    el.checked = set.has(el.value);
+  });
+}
+
 function buildTaskRow(task = { title: '', subjectId: 'sub_s', phase: 1 }) {
   return `
-    <div class="tc-task-row">
+    <div class="tc-task-row" data-task-id="${escapeHTML(task.id || '')}" data-task-status="${escapeHTML(task.status || 'pending')}" data-task-assigned="${escapeHTML(task.assignedTo || 'usr_03')}">
       <input class="form-control" type="text" name="taskTitle[]" value="${escapeHTML(task.title)}" placeholder="Mô tả nhiệm vụ liên môn..." required aria-label="Tên nhiệm vụ">
       <select class="form-control" name="taskSubject[]" aria-label="Phân môn STEM">
         <option value="sub_s" ${task.subjectId === 'sub_s' ? 'selected' : ''}>S · Khoa học</option>
@@ -41,13 +59,23 @@ function resetForm() {
   document.getElementById('projectId').value = '';
   modeBadge.textContent = 'Chế độ tạo mới';
   modeBadge.className = 'badge badge-pending';
-  ['errProjectTitle', 'errProjectDesc', 'errProjectDeadline', 'errProjectTasks'].forEach((id) => setErr(id, ''));
+  ['errProjectTitle', 'errProjectDesc', 'errProjectDeadline', 'errProjectSubjects', 'errProjectTasks'].forEach((id) => setErr(id, ''));
+  setSelectedSubjects(['sub_s', 'sub_m']);
   taskBuilder.innerHTML = buildTaskRow({ title: '', subjectId: 'sub_s', phase: 1 }) + buildTaskRow({ title: '', subjectId: 'sub_m', phase: 2 });
 }
 
 function renderProjects() {
-  const tabAll = document.querySelector('[data-status="all"]');
-  if (tabAll) tabAll.textContent = `Tất cả (${projectsCache.length})`;
+  const counts = {
+    all: projectsCache.length,
+    active: projectsCache.filter((p) => p.status === 'active').length,
+    completed: projectsCache.filter((p) => p.status === 'completed').length,
+    archived: projectsCache.filter((p) => p.status === 'archived').length
+  };
+  const labels = { all: 'Tất cả', active: 'Đang mở', completed: 'Hoàn thành', archived: 'Lưu trữ' };
+  Object.entries(counts).forEach(([key, count]) => {
+    const tab = document.querySelector(`[data-status="${key}"]`);
+    if (tab) tab.textContent = `${labels[key]} (${count})`;
+  });
 
   const filtered = projectsCache.filter((p) => {
     const matchStatus = statusFilter === 'all' || p.status === statusFilter;
@@ -66,7 +94,7 @@ function renderProjects() {
 
   listContainer.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;">${filtered.map((proj) => {
     const pTasks = tasksCache.filter((t) => t.projectId === proj.id);
-    const subjectIds = [...new Set(pTasks.map((t) => t.subjectId))];
+    const derivedSubjects = [...new Set([...(Array.isArray(proj.subjects) ? proj.subjects : []), ...pTasks.map((t) => t.subjectId)])];
     const isArchived = proj.status === 'archived';
     const badgeCls = isArchived ? 'badge-archived' : proj.status === 'completed' ? 'badge-completed' : 'badge-success';
     const badgeText = isArchived ? 'Đã lưu trữ' : proj.status === 'completed' ? 'Hoàn thành' : 'Đang mở';
@@ -81,7 +109,7 @@ function renderProjects() {
         </div>
         <p class="tc-muted-copy">${escapeHTML(proj.description)}</p>
         <div class="tc-stem-tags">
-          ${subjectIds.map((sid) => {
+          ${derivedSubjects.map((sid) => {
             const m = getSubjectMeta(sid);
             return `<span class="badge ${m.cls}">${escapeHTML(m.label)}</span>`;
           }).join('')}
@@ -133,15 +161,19 @@ taskBuilder?.addEventListener('click', (e) => {
 
 form?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  ['errProjectTitle', 'errProjectDesc', 'errProjectDeadline', 'errProjectTasks'].forEach((id) => setErr(id, ''));
+  ['errProjectTitle', 'errProjectDesc', 'errProjectDeadline', 'errProjectSubjects', 'errProjectTasks'].forEach((id) => setErr(id, ''));
 
   const id = document.getElementById('projectId').value.trim();
   const title = document.getElementById('projectTitle').value.trim();
   const description = document.getElementById('projectDesc').value.trim();
   const classId = document.getElementById('projectClass').value;
   const dueDate = document.getElementById('projectDeadline').value;
+  const selectedSubjects = getSelectedSubjects();
 
   const collectedTasks = [...taskBuilder.querySelectorAll('.tc-task-row')].map((row) => ({
+    id: row.dataset.taskId || '',
+    status: row.dataset.taskStatus || 'pending',
+    assignedTo: row.dataset.taskAssigned || 'usr_03',
     title: row.querySelector('input[name="taskTitle[]"]').value.trim(),
     subjectId: row.querySelector('select[name="taskSubject[]"]').value,
     phase: Number(row.querySelector('select[name="taskPhase[]"]').value)
@@ -150,10 +182,15 @@ form?.addEventListener('submit', async (e) => {
   let valid = true;
   if (title.length < 5) { setErr('errProjectTitle', 'Tên dự án tối thiểu 5 ký tự.'); valid = false; }
   if (description.length < 15) { setErr('errProjectDesc', 'Mô tả mục tiêu tối thiểu 15 ký tự.'); valid = false; }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalTodayIso();
   if (!dueDate || dueDate <= today) { setErr('errProjectDeadline', 'Hạn hoàn thành phải lớn hơn ngày hiện tại.'); valid = false; }
+  if (!selectedSubjects.length) { setErr('errProjectSubjects', 'Chọn ít nhất 1 phân môn S–T–E–M.'); valid = false; }
   if (!collectedTasks.length) { setErr('errProjectTasks', 'Vui lòng nhập ít nhất 1 nhiệm vụ phân môn.'); valid = false; }
   if (!valid) return;
+
+  const mergedSubjects = [...new Set([...selectedSubjects, ...collectedTasks.map((t) => t.subjectId)])];
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
 
   try {
     const phases = [
@@ -163,14 +200,23 @@ form?.addEventListener('submit', async (e) => {
     ];
 
     if (id) {
-      await update('projects', id, { title, description, classId, dueDate });
+      await update('projects', id, { title, description, classId, dueDate, subjects: mergedSubjects });
       const oldTasks = tasksCache.filter((t) => t.projectId === id);
-      await Promise.all(oldTasks.map((t) => removeHard('tasks', t.id)));
-      await Promise.all(collectedTasks.map((t) => create('tasks', { ...t, projectId: id, assignedTo: 'usr_03', status: 'pending', dueDate })));
+      const keptIds = new Set(collectedTasks.filter((t) => t.id).map((t) => t.id));
+      const removedTasks = oldTasks.filter((t) => !keptIds.has(t.id));
+
+      await Promise.all([
+        ...removedTasks.map((t) => removeHard('tasks', t.id)),
+        ...collectedTasks.map((t) => (
+          t.id
+            ? update('tasks', t.id, { title: t.title, subjectId: t.subjectId, phase: t.phase, dueDate })
+            : create('tasks', { title: t.title, subjectId: t.subjectId, phase: t.phase, projectId: id, assignedTo: 'usr_03', status: 'pending', dueDate })
+        ))
+      ]);
       showToast(`Đã cập nhật dự án "${title}".`, 'success');
     } else {
-      const created = await create('projects', { title, description, classId, dueDate, phases, teacherId: 'usr_02', status: 'active' });
-      await Promise.all(collectedTasks.map((t) => create('tasks', { ...t, projectId: created.id, assignedTo: 'usr_03', status: 'pending', dueDate })));
+      const created = await create('projects', { title, description, classId, dueDate, subjects: mergedSubjects, phases, teacherId: 'usr_02', status: 'active' });
+      await Promise.all(collectedTasks.map((t) => create('tasks', { title: t.title, subjectId: t.subjectId, phase: t.phase, projectId: created.id, assignedTo: 'usr_03', status: 'pending', dueDate })));
       showToast(`Đã tạo dự án liên môn "${title}".`, 'success');
     }
 
@@ -179,6 +225,8 @@ form?.addEventListener('submit', async (e) => {
     refreshNavBadges();
   } catch (err) {
     showToast(err.message, 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
 
@@ -193,6 +241,8 @@ listContainer?.addEventListener('click', async (e) => {
     document.getElementById('projectClass').value = proj.classId || '10A1';
     document.getElementById('projectDeadline').value = proj.dueDate || '';
     const pTasks = tasksCache.filter((t) => t.projectId === proj.id);
+    const derived = [...new Set([...(Array.isArray(proj.subjects) ? proj.subjects : []), ...pTasks.map((t) => t.subjectId)])];
+    setSelectedSubjects(derived.length ? derived : ['sub_s', 'sub_m']);
     taskBuilder.innerHTML = pTasks.length ? pTasks.map((t) => buildTaskRow(t)).join('') : buildTaskRow();
     modeBadge.textContent = `Đang sửa: ${proj.id.toUpperCase()}`;
     modeBadge.className = 'badge badge-success';

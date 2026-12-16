@@ -15,9 +15,12 @@ const STATUS_META = {
   rejected: { text: 'Bị từ chối', cls: 'badge-rejected' }
 };
 
+const MAX_TOTAL_SCORE = 100;
 const listHost = document.getElementById('gradingListHost');
 const summaryEl = document.getElementById('gradingSummary');
 const modalEl = document.getElementById('gradingModal');
+const filePreviewBox = document.getElementById('modalFilePreviewBox');
+const fileLinkBtn = document.getElementById('modalFileLink');
 const scoreStem = document.getElementById('scoreStem');
 const scoreCreative = document.getElementById('scoreCreative');
 const scorePractical = document.getElementById('scorePractical');
@@ -25,7 +28,7 @@ const totalEl = document.getElementById('rubricTotalScore');
 
 function computeRubricTotal() {
   const total = (Number(scoreStem.value) || 0) + (Number(scoreCreative.value) || 0) + (Number(scorePractical.value) || 0);
-  totalEl.textContent = `${total} / 100`;
+  totalEl.textContent = `${total} / ${MAX_TOTAL_SCORE}`;
   return total;
 }
 
@@ -138,7 +141,15 @@ function openGradingModal(submission) {
   stEl.className = `badge ${st.cls}`;
   document.getElementById('modalStudentInfo').textContent = `${submission.studentName} — ${submission.targetTitle}`;
   document.getElementById('modalSubmContent').textContent = submission.content;
-  document.getElementById('modalFileLink').textContent = `Tệp đính kèm: ${submission.fileUrl || 'khong-co-tep.pdf'}`;
+  const fileName = submission.fileUrl || 'khong-co-tep.pdf';
+  fileLinkBtn.textContent = `Xem tệp đính kèm: ${fileName}`;
+  fileLinkBtn.setAttribute('aria-expanded', 'false');
+  filePreviewBox.classList.add('is-hidden');
+  filePreviewBox.innerHTML = `
+    <div class="mono form-hint">Tài liệu minh chứng · ${escapeHTML(fileName)}</div>
+    <p class="tc-muted-copy" style="margin-top:4px;">Loại: <strong>${submission.type === 'project' ? 'Báo cáo dự án liên môn' : 'Bài giải thử thách 4 bước'}</strong> · Thời gian nộp: ${escapeHTML(formatDateTime(submission.submittedAt))}</p>
+    <p class="tc-muted-copy" style="margin-top:4px;">Tóm tắt nội dung: ${escapeHTML(submission.content)}</p>
+  `;
 
   const rubric = submission.rubric || { stem: 34, creative: 25, practical: 26 };
   scoreStem.value = rubric.stem;
@@ -155,11 +166,12 @@ function openGradingModal(submission) {
 
 function closeGradingModal() {
   modalEl.classList.add('is-hidden');
+  filePreviewBox?.classList.add('is-hidden');
   activeSubmission = null;
 }
 
 /* Đồng bộ điểm mới chấm từ submissions sang thực thể scores */
-async function syncScores(submission, newScore, decision) {
+async function syncScores(submission, newScore, decision, feedbackText) {
   const scores = await getAll('scores');
   const existing = scores.find((s) => s.studentId === submission.studentId);
   const previousScore = submission.status === 'completed' ? Number(submission.score) || 0 : 0;
@@ -185,6 +197,7 @@ async function syncScores(submission, newScore, decision) {
         completedProjects,
         history,
         badge,
+        feedback: feedbackText || existing.feedback || 'Đã cập nhật điểm đánh giá.',
         updatedAt: new Date().toISOString()
       });
     }
@@ -201,6 +214,7 @@ async function syncScores(submission, newScore, decision) {
       completedProjects: submission.type === 'project' ? 1 : 0,
       history: [0.7, 0.8, 0.85, 0.92, 1].map((r) => Math.round(nextScore * r)),
       badge: 'Học sinh tích cực',
+      feedback: feedbackText || 'Hoàn thành tốt yêu cầu STEM.',
       gradedBy: 'usr_02',
       updatedAt: new Date().toISOString()
     });
@@ -224,6 +238,7 @@ async function loadSubmissions() {
       if (target) openGradingModal(target);
     }
   } catch (err) {
+    summaryEl.textContent = '0 bài nộp';
     renderState(listHost, 'error', {
       title: 'Không thể tải bài nộp',
       description: err.message,
@@ -235,6 +250,11 @@ async function loadSubmissions() {
 
 [scoreStem, scoreCreative, scorePractical].forEach((inp) => inp?.addEventListener('input', computeRubricTotal));
 
+fileLinkBtn?.addEventListener('click', () => {
+  const isHidden = filePreviewBox.classList.toggle('is-hidden');
+  fileLinkBtn.setAttribute('aria-expanded', String(!isHidden));
+});
+
 listHost?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-open-grade]');
   if (!btn) return;
@@ -245,6 +265,11 @@ listHost?.addEventListener('click', (e) => {
 document.getElementById('btnCloseGradingModal')?.addEventListener('click', closeGradingModal);
 modalEl?.addEventListener('click', (e) => {
   if (e.target === modalEl) closeGradingModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalEl && !modalEl.classList.contains('is-hidden')) {
+    closeGradingModal();
+  }
 });
 
 document.getElementById('gradingForm')?.addEventListener('submit', async (e) => {
@@ -274,27 +299,31 @@ document.getElementById('gradingForm')?.addEventListener('submit', async (e) => 
   }
 
   const totalScore = s1 + s2 + s3;
-  if (totalScore < 0 || totalScore > 100) {
-    document.getElementById('errGradingRubric').textContent = 'Tổng điểm hợp lệ từ 0 đến 100.';
+  if (totalScore < 0 || totalScore > MAX_TOTAL_SCORE) {
+    document.getElementById('errGradingRubric').textContent = `Tổng điểm hợp lệ từ 0 đến ${MAX_TOTAL_SCORE}.`;
     return;
   }
 
+  const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
+
   try {
+    const resolvedFeedback = feedback || 'Đạt yêu cầu bài tập STEM.';
     await update('submissions', activeSubmission.id, {
       status: decision,
       score: totalScore,
       rubric: { stem: s1, creative: s2, practical: s3 },
-      feedback: feedback || 'Đạt yêu cầu bài tập STEM.'
+      feedback: resolvedFeedback
     });
 
-    await syncScores(activeSubmission, totalScore, decision);
+    await syncScores(activeSubmission, totalScore, decision, resolvedFeedback);
 
     await create('notifications', {
       userId: 'usr_02',
       category: 'submission',
       badgeText: decision === 'completed' ? 'Hoàn thành' : 'Bị từ chối',
       badgeClass: decision === 'completed' ? 'badge-completed' : 'badge-rejected',
-      title: `Đã chấm ${totalScore}/100 cho ${activeSubmission.studentName}`,
+      title: `Đã chấm ${totalScore}/${MAX_TOTAL_SCORE} cho ${activeSubmission.studentName}`,
       message: `${activeSubmission.targetTitle} · ${feedback || 'Đã đồng bộ sang bảng xếp hạng.'}`,
       actionUrl: 'teacher-leaderboard.html',
       actionLabel: 'Xem BXH',
@@ -308,7 +337,7 @@ document.getElementById('gradingForm')?.addEventListener('submit', async (e) => 
         status: decision,
         score: totalScore,
         rubric: { stem: s1, creative: s2, practical: s3 },
-        feedback: feedback || 'Đạt yêu cầu bài tập STEM.'
+        feedback: resolvedFeedback
       };
     }
 
@@ -317,12 +346,14 @@ document.getElementById('gradingForm')?.addEventListener('submit', async (e) => 
     refreshNavBadges();
     showToast(
       decision === 'completed'
-        ? `Đã lưu ${totalScore}/100, đồng bộ BXH & gửi thông báo.`
+        ? `Đã lưu ${totalScore}/${MAX_TOTAL_SCORE}, đồng bộ BXH & gửi thông báo.`
         : 'Đã chuyển trạng thái Bị từ chối và gửi phản hồi.',
       'success'
     );
   } catch (err) {
     showToast(err.message, 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
 

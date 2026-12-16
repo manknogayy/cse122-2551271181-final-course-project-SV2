@@ -70,7 +70,8 @@
             <div style="padding:12px;background:var(--bg-body);border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:16px;font-size:0.875rem;">
               <div><strong id="modalStudentInfo">—</strong></div>
               <p class="tc-muted-copy" id="modalSubmContent" style="margin:6px 0;"></p>
-              <a href="#file-preview" id="modalFileLink">Tệp đính kèm</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="modalFileLink" aria-expanded="false" style="padding-left:0;">Tệp đính kèm</button>
+              <div class="tc-file-preview is-hidden" id="modalFilePreviewBox"></div>
             </div>
 
             <form id="gradingForm" novalidate>

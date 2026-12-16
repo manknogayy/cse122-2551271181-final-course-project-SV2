@@ -94,10 +94,11 @@ function renderChallenges() {
           ${filtered.map((item) => {
             const sub = getSubjectMeta(item.subjectId);
             const isDisabled = !isChallengeActive(item);
+            const qCount = Array.isArray(item.questions) ? item.questions.length : 0;
             return `
               <tr>
                 <td data-label="Mã" class="mono">${escapeHTML(item.id.toUpperCase())}</td>
-                <td data-label="Tên thử thách"><strong>${escapeHTML(item.title)}</strong></td>
+                <td data-label="Tên thử thách"><strong>${escapeHTML(item.title)}</strong><div class="form-hint">4 bước giải · ${qCount} câu trắc nghiệm</div></td>
                 <td data-label="Phân môn"><span class="badge ${sub.cls}">${escapeHTML(sub.label)}</span></td>
                 <td data-label="Thời gian" class="mono">${formatSec(Number(item.timeLimit) || 900)}</td>
                 <td data-label="Thang điểm" class="mono">${Number(item.points) || 100} đ</td>
@@ -175,7 +176,14 @@ form?.addEventListener('submit', async (e) => {
   }
   if (!valid) return;
 
-  const stages = stageNames.map((name, i) => ({ name, prompt: stagePrompts[i], hint: 'Vận dụng kiến thức liên môn S–T–E–M.' }));
+  const existing = id ? challengesCache.find((c) => c.id === id) : null;
+  const stages = stageNames.map((name, i) => ({
+    name,
+    prompt: stagePrompts[i],
+    hint: existing?.stages?.[i]?.hint || 'Vận dụng kiến thức liên môn S–T–E–M.'
+  }));
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
 
   try {
     if (id) {
@@ -190,6 +198,8 @@ form?.addEventListener('submit', async (e) => {
     refreshNavBadges();
   } catch (err) {
     showToast(err.message, 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
 

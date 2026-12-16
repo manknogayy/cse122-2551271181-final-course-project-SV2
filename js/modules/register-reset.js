@@ -38,6 +38,10 @@ function initRegister() {
     if (!terms) { setErr('errTerms', 'Bạn cần đồng ý với quy định hệ thống.'); valid = false; }
     if (!valid) return;
 
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const origText = submitBtn?.textContent || 'Tạo tài khoản';
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Đang tạo tài khoản...'; }
+
     try {
       const users = await getAll('users');
       if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
@@ -54,6 +58,8 @@ function initRegister() {
       form.reset();
     } catch (err) {
       showToast(err.message || 'Không thể đăng ký lúc này.', 'error');
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origText; }
     }
   });
 }
@@ -79,6 +85,8 @@ function initForgotPassword() {
       return;
     }
 
+    const submitBtn = emailForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     try {
       const users = await getAll('users');
       const found = users.find((u) => u.email.toLowerCase() === email);
@@ -95,6 +103,8 @@ function initForgotPassword() {
       showToast('Đã cấp mã OTP 6 chữ số.', 'success');
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -116,6 +126,8 @@ function initForgotPassword() {
     if (confirm !== pass) { setErr('errConfirmNewPassword', 'Mật khẩu xác nhận không trùng khớp.'); valid = false; }
     if (!valid) return;
 
+    const submitBtn = resetForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     try {
       await update('users', matchedUser.id, { password: pass });
       showToast(`Đã đổi mật khẩu cho tài khoản ${matchedUser.username}.`, 'success');
@@ -128,6 +140,8 @@ function initForgotPassword() {
       step1.classList.add('is-current');
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 }

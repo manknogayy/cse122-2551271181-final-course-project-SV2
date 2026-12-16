@@ -30,7 +30,8 @@ function renderNotifications() {
   }
 
   containerEl.innerHTML = `<div class="tc-notify-list">${filtered.map((item) => {
-    const actionBtn = item.actionLabel && item.actionUrl
+    const canVisitAction = user?.role === 'teacher' || user?.role === 'admin' || !String(item.actionUrl || '').startsWith('teacher-');
+    const actionBtn = item.actionLabel && item.actionUrl && canVisitAction
       ? `<a class="btn btn-primary btn-sm" href="${escapeHTML(item.actionUrl)}">${escapeHTML(item.actionLabel)}</a>`
       : '';
     const readBtn = !item.isRead

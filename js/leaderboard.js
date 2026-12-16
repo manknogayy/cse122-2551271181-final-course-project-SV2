@@ -70,13 +70,14 @@ export function drawProgressRing(canvas, percent, label = 'Tiến độ') {
   ctx.fillText(label, c, c + 24);
 }
 
-/* Vẽ biểu đồ cột hoặc đường tiến bộ xếp hạng lớp bằng Canvas 2D thuần (SV2) */
+/* Vẽ biểu đồ cột, thanh ngang hoặc đường tiến bộ xếp hạng lớp bằng Canvas 2D thuần (SV2) */
 export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
   if (!canvas) return;
   const p = getThemePalette();
-  const parentW = canvas.parentElement ? Math.max(280, canvas.parentElement.clientWidth - 36) : 880;
+  const parentW = canvas.parentElement ? Math.max(220, canvas.parentElement.clientWidth - 34) : 880;
   const width = Math.min(960, parentW);
-  const height = 320;
+  const isCompact = width < 520;
+  const height = mode === 'hbar' ? Math.max(240, 56 + scoreList.length * 48) : 320;
   const ctx = setupRetinaCanvas(canvas, width, height);
 
   ctx.fillStyle = p.bg;
@@ -90,10 +91,51 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
     return;
   }
 
-  const pad = { top: 32, right: 24, bottom: 56, left: 52 };
+  const maxScore = Math.max(300, ...scoreList.map((s) => Number(s.score) || 0));
+
+  if (mode === 'hbar') {
+    const labelW = isCompact ? 105 : 175;
+    const rightPad = isCompact ? 56 : 78;
+    const topPad = 24;
+    const rowH = 44;
+    const barAreaW = Math.max(80, width - labelW - rightPad);
+
+    scoreList.forEach((item, idx) => {
+      const y = topPad + idx * rowH;
+      const totalVal = Number(item.score) || 0;
+      const projVal = Number(item.projectScore) || Math.round(totalVal * 0.62);
+      const totalW = (totalVal / maxScore) * barAreaW;
+      const projW = (projVal / maxScore) * barAreaW;
+
+      ctx.fillStyle = p.textMain;
+      ctx.font = isCompact ? '600 11px Inter, sans-serif' : '600 12px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      const displayName = isCompact
+        ? `#${idx + 1} ${item.studentName.split(' ').slice(-2).join(' ')}`
+        : `#${String(idx + 1).padStart(2, '0')} ${item.studentName}`;
+      ctx.fillText(displayName, 12, y + 14);
+
+      ctx.fillStyle = p.border;
+      ctx.fillRect(labelW, y + 3, barAreaW, 12);
+      ctx.fillStyle = p.primary;
+      ctx.fillRect(labelW, y + 3, totalW, 12);
+
+      ctx.fillStyle = p.border;
+      ctx.fillRect(labelW, y + 19, barAreaW, 7);
+      ctx.fillStyle = p.stemS;
+      ctx.fillRect(labelW, y + 19, projW, 7);
+
+      ctx.fillStyle = p.textMain;
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${totalVal} đ`, width - 12, y + 14);
+    });
+    return;
+  }
+
+  const pad = { top: mode === 'line' ? 48 : 32, right: isCompact ? 14 : 24, bottom: 56, left: isCompact ? 38 : 52 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
-  const maxScore = Math.max(300, ...scoreList.map((s) => Number(s.score) || 0));
 
   ctx.strokeStyle = p.border;
   ctx.lineWidth = 1;
@@ -108,15 +150,36 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
     ctx.moveTo(pad.left, y);
     ctx.lineTo(pad.left + plotW, y);
     ctx.stroke();
-    ctx.fillText(String(val), pad.left - 10, y + 4);
+    ctx.fillText(String(val), pad.left - 8, y + 4);
   }
 
   if (mode === 'line') {
-    const weeks = ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5'];
+    const weeks = isCompact ? ['T1', 'T2', 'T3', 'T4', 'T5'] : ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5'];
     const colors = [p.primary, p.stemS, p.stemE, '#8B5CF6', '#0EA5E9'];
     const xStep = plotW / (weeks.length - 1);
 
+    // Chú thích tên học sinh theo màu đường ở phía trên biểu đồ
+    let legendX = pad.left;
+    let legendY = 18;
+    ctx.font = '600 11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    scoreList.slice(0, 5).forEach((item, sIdx) => {
+      const color = colors[sIdx % colors.length];
+      const shortName = item.studentName.split(' ').slice(-2).join(' ');
+      const itemW = ctx.measureText(shortName).width + 24;
+      if (legendX + itemW > width - 12) {
+        legendX = pad.left;
+        legendY += 16;
+      }
+      ctx.fillStyle = color;
+      ctx.fillRect(legendX, legendY - 8, 10, 10);
+      ctx.fillStyle = p.textMain;
+      ctx.fillText(shortName, legendX + 14, legendY);
+      legendX += itemW;
+    });
+
     ctx.textAlign = 'center';
+    ctx.font = '500 11px JetBrains Mono, monospace';
     weeks.forEach((label, idx) => {
       ctx.fillStyle = p.textMuted;
       ctx.fillText(label, pad.left + idx * xStep, pad.top + plotH + 22);
@@ -150,18 +213,12 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
         ctx.lineWidth = 2;
         ctx.stroke();
       });
-
-      const lastY = pad.top + plotH - (pts[4] / maxScore) * plotH;
-      ctx.fillStyle = color;
-      ctx.textAlign = 'right';
-      ctx.font = '600 11px Inter, sans-serif';
-      ctx.fillText(item.studentName.split(' ').slice(-1)[0], pad.left + plotW - 4, lastY - 8);
     });
     return;
   }
 
   const slotW = plotW / scoreList.length;
-  const barW = Math.max(14, Math.min(72, slotW * 0.62) / 2 - 3);
+  const barW = Math.max(10, Math.min(72, slotW * 0.62) / 2 - 2);
 
   scoreList.forEach((item, idx) => {
     const cx = pad.left + idx * slotW + slotW / 2;
@@ -176,14 +233,17 @@ export function drawLeaderboardChart(canvas, scoreList, mode = 'bar') {
     ctx.fillRect(cx + 2, pad.top + plotH - projH, barW, projH);
 
     ctx.fillStyle = p.textMain;
-    ctx.font = '600 11px JetBrains Mono, monospace';
+    ctx.font = isCompact ? '600 10px JetBrains Mono, monospace' : '600 11px JetBrains Mono, monospace';
     ctx.textAlign = 'center';
     ctx.fillText(String(totalVal), cx - barW / 2 - 2, pad.top + plotH - totalH - 6);
 
-    ctx.font = '500 12px Inter, sans-serif';
-    ctx.fillText(item.studentName.split(' ').slice(-2).join(' '), cx, pad.top + plotH + 20);
+    const shortLabel = isCompact
+      ? item.studentName.split(' ').slice(-1)[0]
+      : item.studentName.split(' ').slice(-2).join(' ');
+    ctx.font = isCompact ? '500 10px Inter, sans-serif' : '500 12px Inter, sans-serif';
+    ctx.fillText(shortLabel, cx, pad.top + plotH + 20);
     ctx.fillStyle = p.textMuted;
     ctx.font = '500 10px JetBrains Mono, monospace';
-    ctx.fillText(`#${String(idx + 1).padStart(2, '0')} · ${item.classId}`, cx, pad.top + plotH + 36);
+    ctx.fillText(isCompact ? `#${idx + 1}` : `#${String(idx + 1).padStart(2, '0')} · ${item.classId}`, cx, pad.top + plotH + 36);
   });
 }
