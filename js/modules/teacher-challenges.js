@@ -191,6 +191,17 @@ form?.addEventListener('submit', async (e) => {
       showToast(`Đã cập nhật thử thách "${title}".`, 'success');
     } else {
       await create('challenges', { title, subjectId, timeLimit, points, status, isActive, stages, questions });
+      await create('notifications', {
+        userId: 'usr_02',
+        category: 'system',
+        badgeText: isActive ? 'Thử thách mới' : 'Bản nháp',
+        badgeClass: isActive ? 'badge-stem-t' : 'badge-disabled',
+        title: `Tạo thử thách STEM mới: ${title}`,
+        message: `Thời lượng ${formatSec(timeLimit)} · Thang điểm ${points} đ (${questions.length} câu trắc nghiệm).`,
+        actionUrl: 'teacher-challenge-manage.html',
+        actionLabel: 'Xem thử thách',
+        isRead: false
+      });
       showToast(`Đã tạo mới thử thách "${title}".`, 'success');
     }
     resetForm();
@@ -250,6 +261,19 @@ tableHost?.addEventListener('click', async (e) => {
     const nextStatus = nextIsActive ? 'active' : 'disabled';
     try {
       await update('challenges', item.id, { status: nextStatus, isActive: nextIsActive });
+      await create('notifications', {
+        userId: 'usr_02',
+        category: 'system',
+        badgeText: nextIsActive ? 'Kích hoạt' : 'Vô hiệu hóa',
+        badgeClass: nextIsActive ? 'badge-success' : 'badge-disabled',
+        title: nextIsActive ? `Kích hoạt lại thử thách: ${item.title}` : `Đã vô hiệu hóa thử thách: ${item.title}`,
+        message: nextIsActive
+          ? 'Học sinh có thể truy cập và tham gia sân chơi 4 bước ngay.'
+          : 'Thử thách được tạm ẩn khỏi sân chơi học sinh nhưng dữ liệu bài nộp vẫn được bảo toàn.',
+        actionUrl: 'teacher-challenge-manage.html',
+        actionLabel: 'Quản lý',
+        isRead: false
+      });
       showToast(nextIsActive ? 'Đã kích hoạt thử thách.' : 'Đã vô hiệu hóa thử thách.', 'success');
       await loadChallenges();
       refreshNavBadges();

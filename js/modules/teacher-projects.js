@@ -4,7 +4,14 @@ import { escapeHTML, getSubjectMeta, initApp, refreshNavBadges, renderState, sho
 let projectsCache = [];
 let tasksCache = [];
 let statusFilter = 'all';
+let subjectFilter = 'all';
 let searchKeyword = '';
+
+const TASK_STATUS_META = {
+  pending: { text: 'Chờ làm', cls: 'badge-pending' },
+  in_progress: { text: 'Đang làm', cls: 'badge-stem-t' },
+  completed: { text: 'Hoàn thành', cls: 'badge-completed' }
+};
 
 const form = document.getElementById('projectDesignForm');
 const taskBuilder = document.getElementById('taskBuilderList');
@@ -34,9 +41,10 @@ function setSelectedSubjects(subjectIds = []) {
   });
 }
 
-function buildTaskRow(task = { title: '', subjectId: 'sub_s', phase: 1 }) {
+function buildTaskRow(task = { title: '', subjectId: 'sub_s', phase: 1, status: 'pending' }) {
+  const st = task.status || 'pending';
   return `
-    <div class="tc-task-row" data-task-id="${escapeHTML(task.id || '')}" data-task-status="${escapeHTML(task.status || 'pending')}" data-task-assigned="${escapeHTML(task.assignedTo || 'usr_03')}">
+    <div class="tc-task-row" data-task-id="${escapeHTML(task.id || '')}" data-task-assigned="${escapeHTML(task.assignedTo || 'usr_03')}">
       <input class="form-control" type="text" name="taskTitle[]" value="${escapeHTML(task.title)}" placeholder="Mô tả nhiệm vụ liên môn..." required aria-label="Tên nhiệm vụ">
       <select class="form-control" name="taskSubject[]" aria-label="Phân môn STEM">
         <option value="sub_s" ${task.subjectId === 'sub_s' ? 'selected' : ''}>S · Khoa học</option>
@@ -48,6 +56,11 @@ function buildTaskRow(task = { title: '', subjectId: 'sub_s', phase: 1 }) {
         <option value="1" ${Number(task.phase) === 1 ? 'selected' : ''}>Giai đoạn 1</option>
         <option value="2" ${Number(task.phase) === 2 ? 'selected' : ''}>Giai đoạn 2</option>
         <option value="3" ${Number(task.phase) === 3 ? 'selected' : ''}>Giai đoạn 3</option>
+      </select>
+      <select class="form-control" name="taskStatus[]" aria-label="Trạng thái nhiệm vụ">
+        <option value="pending" ${st === 'pending' ? 'selected' : ''}>Chờ làm</option>
+        <option value="in_progress" ${st === 'in_progress' ? 'selected' : ''}>Đang làm</option>
+        <option value="completed" ${st === 'completed' ? 'selected' : ''}>Hoàn thành</option>
       </select>
       <button type="button" class="btn btn-ghost btn-sm" data-remove-task>Xóa</button>
     </div>
@@ -78,10 +91,14 @@ function renderProjects() {
   });
 
   const filtered = projectsCache.filter((p) => {
+    const pTasks = tasksCache.filter((t) => t.projectId === p.id);
+    const derivedSubjects = [...new Set([...(Array.isArray(p.subjects) ? p.subjects : []), ...pTasks.map((t) => t.subjectId)])];
     const matchStatus = statusFilter === 'all' || p.status === statusFilter;
+    const matchSubject = subjectFilter === 'all' || derivedSubjects.includes(subjectFilter);
     const q = searchKeyword.toLowerCase();
-    const matchQuery = !q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
-    return matchStatus && matchQuery;
+    const matchQuery = !q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
+      || pTasks.some((t) => t.title.toLowerCase().includes(q));
+    return matchStatus && matchSubject && matchQuery;
   });
 
   if (!filtered.length) {
@@ -94,10 +111,28 @@ function renderProjects() {
 
   listContainer.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;">${filtered.map((proj) => {
     const pTasks = tasksCache.filter((t) => t.projectId === proj.id);
+    const doneCount = pTasks.filter((t) => t.status === 'completed').length;
+    const progressPct = pTasks.length ? Math.round((doneCount / pTasks.length) * 100) : 0;
     const derivedSubjects = [...new Set([...(Array.isArray(proj.subjects) ? proj.subjects : []), ...pTasks.map((t) => t.subjectId)])];
     const isArchived = proj.status === 'archived';
-    const badgeCls = isArchived ? 'badge-archived' : proj.status === 'completed' ? 'badge-completed' : 'badge-success';
-    const badgeText = isArchived ? 'Đã lưu trữ' : proj.status === 'completed' ? 'Hoàn thành' : 'Đang mở';
+    const isCompleted = proj.status === 'completed';
+    const badgeCls = isArchived ? 'badge-archived' : isCompleted ? 'badge-completed' : 'badge-success';
+    const badgeText = isArchived ? 'Đã lưu trữ' : isCompleted ? 'Hoàn thành' : 'Đang mở';
+    const taskListHtml = pTasks.length
+      ? `<ul class="tc-project-task-list">${pTasks.map((t) => {
+          const sm = getSubjectMeta(t.subjectId);
+          const tm = TASK_STATUS_META[t.status] || TASK_STATUS_META.pending;
+          return `
+            <li class="tc-project-task-item">
+              <div class="tc-project-task-main">
+                <span class="badge ${sm.cls}">${escapeHTML(sm.code)}</span>
+                <span class="tc-project-task-title ${t.status === 'completed' ? 'is-done' : ''}">${escapeHTML(t.title)}</span>
+              </div>
+              <button type="button" class="badge ${tm.cls} tc-task-toggle" data-toggle-task="${escapeHTML(t.id)}" title="Nhấn để chuyển trạng thái hoàn thành">${tm.text}</button>
+            </li>
+          `;
+        }).join('')}</ul>`
+      : '';
     return `
       <article class="tc-project-card ${isArchived ? 'is-archived' : ''}">
         <div class="tc-project-head">
@@ -114,10 +149,19 @@ function renderProjects() {
             return `<span class="badge ${m.cls}">${escapeHTML(m.label)}</span>`;
           }).join('')}
         </div>
+        <div>
+          <div class="tc-progress-meta">
+            <span>Nhiệm vụ hoàn thành (${doneCount}/${pTasks.length})</span>
+            <span class="mono">${progressPct}%</span>
+          </div>
+          <div class="tc-progress-bar"><div class="tc-progress-fill" style="width:${progressPct}%;"></div></div>
+        </div>
+        ${taskListHtml}
         <div class="tc-card-foot">
-          <span class="mono form-hint">${pTasks.length} nhiệm vụ · Hạn ${escapeHTML(proj.dueDate || '—')}</span>
+          <span class="mono form-hint">Hạn ${escapeHTML(proj.dueDate || '—')}${isArchived ? ' · Bảo toàn dữ liệu' : ''}</span>
           <div class="tc-inline-actions" style="margin-top:0;">
             <button type="button" class="btn btn-secondary btn-sm" data-edit-project="${escapeHTML(proj.id)}">Sửa</button>
+            ${!isArchived ? `<button type="button" class="btn btn-ghost btn-sm" data-complete-project="${escapeHTML(proj.id)}">${isCompleted ? 'Mở lại' : 'Hoàn thành'}</button>` : ''}
             <button type="button" class="btn ${isArchived ? 'btn-primary' : 'btn-ghost'} btn-sm" data-archive-project="${escapeHTML(proj.id)}">
               ${isArchived ? 'Khôi phục' : 'Lưu trữ'}
             </button>
@@ -172,7 +216,7 @@ form?.addEventListener('submit', async (e) => {
 
   const collectedTasks = [...taskBuilder.querySelectorAll('.tc-task-row')].map((row) => ({
     id: row.dataset.taskId || '',
-    status: row.dataset.taskStatus || 'pending',
+    status: row.querySelector('select[name="taskStatus[]"]')?.value || 'pending',
     assignedTo: row.dataset.taskAssigned || 'usr_03',
     title: row.querySelector('input[name="taskTitle[]"]').value.trim(),
     subjectId: row.querySelector('select[name="taskSubject[]"]').value,
@@ -209,14 +253,27 @@ form?.addEventListener('submit', async (e) => {
         ...removedTasks.map((t) => removeHard('tasks', t.id)),
         ...collectedTasks.map((t) => (
           t.id
-            ? update('tasks', t.id, { title: t.title, subjectId: t.subjectId, phase: t.phase, dueDate })
-            : create('tasks', { title: t.title, subjectId: t.subjectId, phase: t.phase, projectId: id, assignedTo: 'usr_03', status: 'pending', dueDate })
+            ? update('tasks', t.id, { title: t.title, subjectId: t.subjectId, phase: t.phase, status: t.status, dueDate })
+            : create('tasks', { title: t.title, subjectId: t.subjectId, phase: t.phase, projectId: id, assignedTo: 'usr_03', status: t.status, dueDate })
         ))
       ]);
       showToast(`Đã cập nhật dự án "${title}".`, 'success');
     } else {
       const created = await create('projects', { title, description, classId, dueDate, subjects: mergedSubjects, phases, teacherId: 'usr_02', status: 'active' });
-      await Promise.all(collectedTasks.map((t) => create('tasks', { title: t.title, subjectId: t.subjectId, phase: t.phase, projectId: created.id, assignedTo: 'usr_03', status: 'pending', dueDate })));
+      await Promise.all([
+        ...collectedTasks.map((t) => create('tasks', { title: t.title, subjectId: t.subjectId, phase: t.phase, projectId: created.id, assignedTo: 'usr_03', status: t.status, dueDate })),
+        create('notifications', {
+          userId: 'usr_02',
+          category: 'system',
+          badgeText: 'Dự án mới',
+          badgeClass: 'badge-stem-s',
+          title: `Khởi tạo dự án liên môn: ${title}`,
+          message: `Lớp ${classId} · Gồm ${collectedTasks.length} nhiệm vụ S–T–E–M, hạn nộp ${dueDate}.`,
+          actionUrl: 'teacher-project-design.html',
+          actionLabel: 'Xem dự án',
+          isRead: false
+        })
+      ]);
       showToast(`Đã tạo dự án liên môn "${title}".`, 'success');
     }
 
@@ -250,6 +307,38 @@ listContainer?.addEventListener('click', async (e) => {
     return;
   }
 
+  const toggleTaskBtn = e.target.closest('[data-toggle-task]');
+  if (toggleTaskBtn) {
+    const task = tasksCache.find((t) => t.id === toggleTaskBtn.dataset.toggleTask);
+    if (!task) return;
+    const nextTaskStatus = task.status === 'completed' ? 'pending' : 'completed';
+    try {
+      await update('tasks', task.id, { status: nextTaskStatus });
+      task.status = nextTaskStatus;
+      renderProjects();
+      showToast(nextTaskStatus === 'completed' ? `Đã hoàn thành nhiệm vụ "${task.title}".` : `Đã chuyển nhiệm vụ về Chờ làm.`, 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+    return;
+  }
+
+  const completeBtn = e.target.closest('[data-complete-project]');
+  if (completeBtn) {
+    const proj = projectsCache.find((p) => p.id === completeBtn.dataset.completeProject);
+    if (!proj) return;
+    const nextStatus = proj.status === 'completed' ? 'active' : 'completed';
+    try {
+      await softDelete('projects', proj.id, nextStatus);
+      showToast(nextStatus === 'completed' ? `Đã đánh dấu hoàn thành "${proj.title}".` : `Đã mở lại dự án "${proj.title}".`, 'success');
+      await loadData();
+      refreshNavBadges();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+    return;
+  }
+
   const archiveBtn = e.target.closest('[data-archive-project]');
   if (archiveBtn) {
     const proj = projectsCache.find((p) => p.id === archiveBtn.dataset.archiveProject);
@@ -257,7 +346,22 @@ listContainer?.addEventListener('click', async (e) => {
     const nextStatus = proj.status === 'archived' ? 'active' : 'archived';
     try {
       await softDelete('projects', proj.id, nextStatus);
-      showToast(nextStatus === 'archived' ? 'Đã chuyển dự án sang Lưu trữ.' : 'Đã khôi phục dự án.', 'success');
+      await create('notifications', {
+        userId: 'usr_02',
+        category: 'system',
+        badgeText: nextStatus === 'archived' ? 'Lưu trữ' : 'Khôi phục',
+        badgeClass: nextStatus === 'archived' ? 'badge-archived' : 'badge-success',
+        title: nextStatus === 'archived'
+          ? `Dự án ${proj.title} đã chuyển sang Lưu trữ`
+          : `Đã khôi phục dự án ${proj.title}`,
+        message: nextStatus === 'archived'
+          ? 'Dữ liệu nhiệm vụ và điểm số được bảo toàn nguyên vẹn để tra cứu.'
+          : 'Dự án đã được kích hoạt trở lại trong danh sách đang triển khai.',
+        actionUrl: 'teacher-project-design.html',
+        actionLabel: 'Mở dự án',
+        isRead: false
+      });
+      showToast(nextStatus === 'archived' ? 'Đã chuyển dự án sang Lưu trữ & tạo thông báo.' : 'Đã khôi phục dự án.', 'success');
       await loadData();
       refreshNavBadges();
     } catch (err) {
@@ -275,6 +379,10 @@ document.querySelectorAll('[data-status]').forEach((tab) => {
     statusFilter = tab.dataset.status;
     renderProjects();
   });
+});
+document.getElementById('projectSubjectFilter')?.addEventListener('change', (e) => {
+  subjectFilter = e.target.value;
+  renderProjects();
 });
 document.getElementById('projectSearch')?.addEventListener('input', (e) => {
   searchKeyword = e.target.value.trim();

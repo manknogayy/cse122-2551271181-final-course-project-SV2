@@ -96,7 +96,16 @@
               <button type="button" class="tc-filter-tab" data-status="completed">Hoàn thành</button>
               <button type="button" class="tc-filter-tab" data-status="archived">Lưu trữ</button>
             </div>
-            <input class="form-control" type="search" id="projectSearch" placeholder="Tìm tên dự án..." style="max-width:210px;">
+            <div class="tc-toolbar-group">
+              <select class="form-control" id="projectSubjectFilter" aria-label="Lọc theo phân môn STEM" style="width:auto;">
+                <option value="all">Tất cả phân môn</option>
+                <option value="sub_s">S · Khoa học</option>
+                <option value="sub_t">T · Công nghệ</option>
+                <option value="sub_e">E · Kỹ thuật</option>
+                <option value="sub_m">M · Toán học</option>
+              </select>
+              <input class="form-control" type="search" id="projectSearch" placeholder="Tìm tên dự án..." style="max-width:200px;">
+            </div>
           </div>
           <div id="projectListContainer"></div>
         </section>

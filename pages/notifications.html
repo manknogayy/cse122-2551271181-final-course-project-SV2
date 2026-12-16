@@ -21,7 +21,41 @@
           <p class="page-subtitle">Theo dõi bài nộp mới của học sinh, hạn dự án và kết quả đồng bộ bảng xếp hạng.</p>
         </div>
         <div class="page-actions">
+          <button type="button" class="btn btn-primary" id="btnToggleNotifyForm">+ Tạo thông báo</button>
           <button type="button" class="btn btn-secondary" id="btnMarkAllRead">Đánh dấu tất cả đã đọc</button>
+        </div>
+      </section>
+
+      <section class="card is-hidden" id="notifyComposerCard" style="margin-bottom:20px;" aria-labelledby="notifyComposerHeading">
+        <div class="card-header">
+          <h2 class="card-title" id="notifyComposerHeading">Gửi thông báo nhắc nhở / cập nhật mới</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCancelNotifyForm">Đóng</button>
+        </div>
+        <div class="card-body">
+          <form id="notifyComposerForm" novalidate>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="notifyTitle">Tiêu đề thông báo <span class="form-required">*</span></label>
+                <input class="form-control" type="text" id="notifyTitle" placeholder="VD: Nhắc nộp báo cáo giai đoạn 2 lớp 10A1" required>
+                <span class="form-error" id="errNotifyTitle" aria-live="polite"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="notifyCategory">Phân loại</label>
+                <select class="form-control" id="notifyCategory">
+                  <option value="system">Hệ thống / Nhắc lớp</option>
+                  <option value="submission">Bài nộp &amp; Chấm điểm</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="notifyMessage">Nội dung thông báo <span class="form-required">*</span></label>
+              <textarea class="form-control" id="notifyMessage" placeholder="Nhập thông tin hướng dẫn hoặc thời hạn cụ thể..." required></textarea>
+              <span class="form-error" id="errNotifyMessage" aria-live="polite"></span>
+            </div>
+            <div class="tc-inline-actions" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Lưu &amp; Phát thông báo</button>
+            </div>
+          </form>
         </div>
       </section>
 
@@ -31,6 +65,7 @@
           <button type="button" class="tc-filter-tab" data-filter="unread">Chưa đọc</button>
           <button type="button" class="tc-filter-tab" data-filter="submission">Bài nộp</button>
           <button type="button" class="tc-filter-tab" data-filter="system">Hệ thống</button>
+          <button type="button" class="tc-filter-tab" data-filter="archived">Lưu trữ</button>
         </div>
         <div class="tc-toolbar-group">
           <input class="form-control tc-search-input" type="search" id="notifySearch" placeholder="Tìm nội dung thông báo...">

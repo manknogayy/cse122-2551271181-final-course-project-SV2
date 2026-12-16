@@ -5,7 +5,9 @@
   .tc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tc-kpi-item:nth-child(2) { border-right: none; }
   .tc-kpi-item:nth-child(1), .tc-kpi-item:nth-child(2) { border-bottom: 1px solid var(--border-color); }
-  .tc-dashboard-grid, .tc-workspace-split, .tc-auth-shell { grid-template-columns: 1fr; }
+  .tc-dashboard-grid, .tc-workspace-split, .tc-auth-shell { grid-template-columns: minmax(0, 1fr); }
+  .tc-task-row { grid-template-columns: 1fr 1fr; }
+  .tc-task-row input[name="taskTitle[]"] { grid-column: 1 / -1; }
   .tc-auth-brand-panel { padding: 32px 24px; border-right: none; border-bottom: 1px solid var(--border-color); }
 
   .tc-landing-header { padding-right: 28px; padding-left: 28px; }
@@ -26,7 +28,7 @@
   .tc-mobile-menu-btn { display: inline-flex; }
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--header-height) 1fr auto;
+    grid-template-rows: auto 1fr auto;
     grid-template-areas: "header" "main" "footer";
   }
   .app-sidebar {
@@ -41,7 +43,8 @@
     box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
   }
   .app-sidebar.is-open { transform: translateX(0); }
-  .app-header { padding: 0 16px; }
+  .app-header { min-height: var(--header-height); padding: 8px 16px; }
+  .app-breadcrumb > span:first-child, .app-breadcrumb > span:nth-child(2) { display: none; }
   .app-main { padding: 20px 16px 72px; }
   .app-footer, .page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
   .grid-2, .grid-3, .grid-4, .tc-kpi-strip, .tc-stage-grid, .lb-podium-grid, .tc-role-selector, .tc-task-row, .tc-grading-cards {
@@ -52,6 +55,8 @@
   .tc-kpi-item { border-right: none; border-bottom: 1px solid var(--border-color); }
   .tc-kpi-item:last-child { border-bottom: none; }
   .tc-search-input { min-width: 100%; }
+  .tc-filter-tabs { max-width: 100%; flex-wrap: wrap; }
+  .tc-filter-tab { flex: 1 1 auto; }
 
   .tc-grading-table thead { display: none; }
   .tc-grading-table, .tc-grading-table tbody, .tc-grading-table tr, .tc-grading-table td { display: block; width: 100%; }
